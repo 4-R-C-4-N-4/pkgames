@@ -1,0 +1,81 @@
+/* tic-tac-toe board */
+.board-area {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 8px 0;
+}
+.board {
+  width: min(78vw, 330px, 44dvh);
+  aspect-ratio: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 0;
+}
+.sq {
+  position: relative;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.sq:nth-child(-n+6) { border-bottom: 1px solid var(--line); }
+.sq:not(:nth-child(3n)) { border-right: 1px solid var(--line); }
+.sq:hover:not(:disabled) { background: rgba(201,179,126,.05); }
+.sq:disabled { opacity: 1; cursor: default; }
+.sq:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+.sq svg { width: 62%; height: 62%; }
+.sq .x { stroke: var(--text); }
+.sq .o { stroke: var(--muted); }
+
+/* the square you push for */
+.sq.want::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 1.5px dashed var(--accent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sq.sealed::before { border-style: solid; box-shadow: 0 0 18px rgba(201,179,126,.25); animation: hold 1.6s ease-in-out infinite; }
+@keyframes hold { 50% { box-shadow: 0 0 30px rgba(201,179,126,.45); } }
+.sq.hit .x { stroke: var(--accent); filter: drop-shadow(0 0 8px rgba(201,179,126,.6)); }
+.sq.landed { background: rgba(233,230,223,.04); }
+.sq.win-line .x, .sq.win-line .o { stroke-width: 11; }
+.sq.new svg { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* results: one small board per game */
+.game-strip {
+  list-style: none;
+  padding: 0;
+  margin: 12px auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.game-strip li { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--mono); font-size: .65rem; color: var(--muted); }
+.game-strip li.win { color: var(--hit); }
+.mini {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: .7rem;
+  line-height: 1;
+}
+.mini span { display: grid; place-items: center; }
+.mini .X { color: var(--text); }
+.mini .O { color: var(--muted); }
+.mini .H { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .sq.sealed::before, .sq.new svg { animation: none; }
+}
