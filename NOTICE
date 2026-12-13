@@ -1,0 +1,7 @@
+pkgames is MIT licensed (see LICENSE). It includes material from elsewhere:
+
+- core/hash.js, core/draw.js, core/source-drand.js, the tails in core/stats.js,
+  ui/shared.js and style.css: copied or adapted from
+  https://github.com/4-R-C-4-N-4/precog at commit 8ca137e (MIT).
+- vendor/bls-verify.js: a bundle of @noble/curves and @noble/hashes,
+  MIT, (c) 2022 Paul Miller, copied from precog.

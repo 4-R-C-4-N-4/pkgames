@@ -1,0 +1,9 @@
+{
+  "name": "pkgames",
+  "private": true,
+  "type": "module",
+  "description": "Static site, no build step. This file only runs the tests.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

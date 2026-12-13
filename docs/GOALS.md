@@ -81,12 +81,20 @@ Candidates, all with only a few moves a turn:
 - The browser's own randomness choosing any move. It only makes nonces and run ids.
 - Claims about what a score means. A sealed intention checked against a future beacon round is the same test as a precog guess, so the numbers can't tell pushing from foreseeing. The page shows them against chance and leaves the rest to the player.
 
+## Settled
+
+- **What you push for:** each move, with exact odds per turn. The game's result is shown against its own odds as a second measure.
+- **The opponent:** take a win if it can, otherwise the first empty square in the order centre, corners, edges.
+- **Sealed or silent:** every push is sealed and scored. A silent free-play mode may come later.
+- **Randomness:** drand quicknet, as in precog.
+- **Sharing code with precog:** the beacon source, the draw, hashing, the stats tails and the BLS check are copied in from precog commit 8ca137e (see NOTICE).
+
+## Defaults chosen for now
+
+- **Run length:** 7 games for tic-tac-toe.
+- **Who goes first:** always X, you.
+
 ## Open questions
 
-- **What you push for:** each move (the suggestion, since every turn is its own test with exact odds), the game's result, or both, with the move score as the main one.
-- **The opponent:** take-a-win (suggested), fixed order only, take-a-win-and-block, random from the beacon, or a choice of levels on the page.
-- **Sealed or silent:** seal every intention so the run is scored (suggested), and perhaps also a free-play mode where you hold the move in mind, nothing is sealed and nothing is scored.
-- **Randomness:** drand (suggested, since anyone can check it afterwards), or a physical or quantum random source, which is closer to classic PK experiments but has to be trusted, since nobody can check it afterwards.
-- **Sharing code with precog:** copy the pieces in (suggested), load them live from /precog/ on the same site, which ties the two sites' updates together, or move them to a shared repo both use.
-- **Run length:** how many games a run is, for tic-tac-toe and for each later game.
-- **Who goes first:** always X, or swap sides each game.
+- Should a run also offer a silent free-play mode, unscored?
+- Run lengths for later games.

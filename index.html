@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>pkgames · pushing the draw</title>
+  <meta name="description" content="Psychokinesis board games. Your moves are picked by a public randomness beacon, and you push for the one you want. Scored against chance.">
+  <meta property="og:title" content="pkgames · pushing the draw">
+  <meta property="og:description" content="Psychokinesis board games. Your moves are picked by a public randomness beacon, and you push for the one you want. Scored against chance.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://4-r-c-4-n-4.github.io/pkgames/">
+  <link rel="canonical" href="https://4-r-c-4-n-4.github.io/pkgames/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23c9b37e' stroke-width='10' stroke-linecap='round'%3E%3Cpath d='M22 22L78 78M78 22L22 78'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .shelf { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+    .shelf a, .shelf .soon {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px;
+      background: var(--panel); text-decoration: none; color: var(--text);
+    }
+    .shelf a:hover { border-color: var(--accent); }
+    .shelf .name { font-size: 1.15rem; letter-spacing: .04em; }
+    .shelf .meta { font-family: var(--mono); font-size: .72rem; color: var(--muted); }
+    .shelf .soon { opacity: .5; }
+    .lede { color: var(--muted); line-height: 1.55; margin: 16px 0 0; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="title">
+      <h1>· pkgames ·</h1>
+      <p class="sub">pushing the draw</p>
+    </div>
+  </header>
+  <main>
+    <p class="lede">Board games where your moves aren't yours to make. A public randomness beacon picks each one from the legal moves. You push for the move you want, and every turn is scored against chance.</p>
+    <ul class="shelf">
+      <li><a href="tictactoe/"><span class="name">tic-tac-toe</span><span class="meta">up to 9 squares a turn · 7 games a run</span></a></li>
+      <li><span class="soon"><span class="name">more to come</span><span class="meta">Connect Four, Nim, Mancala…</span></span></li>
+    </ul>
+    <p class="lede">A sibling of <a href="https://4-r-c-4-n-4.github.io/precog/">precog</a>. Source and the plan: <a href="https://github.com/4-R-C-4-N-4/pkgames">github.com/4-R-C-4-N-4/pkgames</a>.</p>
+  </main>
+</body>
+</html>
