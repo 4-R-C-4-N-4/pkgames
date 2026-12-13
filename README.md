@@ -1,6 +1,6 @@
 # pkgames
 
-Pushing the draw.
+Pushing the draw. [Roadmap and build order](ROADMAP.md) · [Play on GitHub Pages](https://4-r-c-4-n-4.github.io/pkgames/)
 
 Choose before a random draw and compare your hits with chance. Two different protocols, one static site.
 
