@@ -2,22 +2,15 @@
 
 Pushing the draw.
 
-Browser psychokinesis games. Simple board games where your moves aren't yours
-to make: each one is chosen by a public randomness beacon from the legal moves
-on the board. You pick the move you want and hold it, the beacon picks, and the
-game counts how often it landed on yours against chance.
+Choose before a random draw and compare your hits with chance. Two different protocols, one static site.
 
-Each game has its own page. Tic-tac-toe comes first, then other small games
-with only a few choices a turn, such as Connect Four, Nim and Mancala.
+## [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/)
 
-It's a sibling of [precog](https://github.com/4-R-C-4-N-4/precog). In precog you
-try to foresee a draw. Here you try to push it. Both seal your choice before the
-draw and let anyone check it afterwards.
+Tap a chest or press A/D for 40 chambers. Arcade reveals gems immediately; the [timing pilot](docs/VAULT.md) randomly assigns immediate or end-of-run disclosure. Local Web Crypto, no beacon or public proof. History stays in this browser until cleared. Export all completed and interrupted runs as JSON between games. Side codes 0/1 = left/right; ms measures time since input was enabled (including idle time).
 
-## Tic-tac-toe
+## [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/)
 
-At [/pkgames/tictactoe/](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/) once
-Pages is on.
+This board game uses the beacon protocol below, a sibling of [precog](https://github.com/4-R-C-4-N-4/precog).
 
 - You're X and move first. On your turn, tap the square you want (or press 1 to
   9) and **lock it in** (or press Enter). Your push is sealed and tied to the
