@@ -12,12 +12,16 @@ const assert=require('node:assert/strict');
  await p.goto(base);
  assert.equal(await p.locator('a[href="vault/"]').count(),1);
  await p.click('a[href="vault/"]');
+ await p.waitForLoadState('load');
  await p.waitForSelector('#left');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await p.screenshot({path:process.env.TMPDIR+'/vault.png'});
  await p.clock.install();
  for(let i=0;i<40;i++){
    if(i===0)await p.click('#left'); else await p.keyboard.press(i%2?'d':'a');
+   const winner=await p.locator('.win').getAttribute('id');
+   const message=await p.innerText('#feedback');
+   assert(message.includes(`Picked ${i%2?'Right':'Left'} · Draw ${winner==='right'?'Right':'Left'}`),message);
    await p.clock.fastForward(1200);
  }
  await p.waitForSelector('#result');

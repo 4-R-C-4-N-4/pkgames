@@ -76,7 +76,9 @@ function choose(side){
   document.querySelector('progress').value=count;
   const reveal=run.timing==='immediate';
   const feedback=$('feedback');
-  feedback.textContent=t.hit?(reveal?`✦ ${t.gem} ✦`:'Hit · gem sealed'):`Miss · ${t.target?'right':'left'} won`;
+  const label = ['Left','Right'];
+  const outcome = !t.hit ? 'Miss' : reveal ? `✦ ${t.gem}` : 'Hit · gem sealed';
+  feedback.textContent=`Picked ${label[t.choice]} · Draw ${label[t.target]} · ${outcome}`;
   feedback.style.color=t.hit && reveal?colors[names.indexOf(t.gem)]:'';
   sides[t.target].className='win';
   if(!t.hit)sides[side].className='miss';
