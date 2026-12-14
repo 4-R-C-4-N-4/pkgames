@@ -1,0 +1,10 @@
+@import url("../ui/board-common.css");
+.board-area { flex-direction: column; }
+#board { width: min(96vw, 560px); display: flex; flex-direction: column; gap: 6px; }
+.row { display: flex; gap: 6px; justify-content: center; }
+.mid { display: flex; align-items: stretch; gap: 8px; }
+.mid .bottom { flex: 1; }
+.pit { width: 48px; height: 48px; border-radius: 50%; background: #1b1b1f; display: grid; place-items: center; font-family: var(--mono); color: var(--muted); }
+.pit.opp { background: #17171a; }
+.cellbtn.pit.you { font-size: 1rem; }
+.store { width: 54px; border-radius: 10px; background: var(--panel); display: grid; place-items: center; font-family: var(--mono); font-size: 1.1rem; color: var(--text); border: 1px solid var(--line); }

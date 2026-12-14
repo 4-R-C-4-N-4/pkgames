@@ -144,6 +144,52 @@ export function createRun({ game, source, games, now = () => Date.now() }) {
   const complete = () => finished.length >= games;
   const summary = () => summarize(turns, finished);
 
+  // ---------- quick local play ----------
+  // An offline mode with no seal and no beacon: the move is picked by this
+  // device's own RNG, synchronously, so a game is fully playable with no
+  // network at all. Deliberately not written to `log`/exportData, so a
+  // quick-play run never masquerades as a beacon-backed one when exported.
+  function quickPlay(move) {
+    if (complete()) throw new Error("the run is over");
+    if (!game.isMove(position, move)) throw new Error("not a legal move here");
+    const n = turns.length + 1;
+    const moves = game.moves(position);
+    const index = Math.floor(Math.random() * moves.length);
+    const played = moves[index];
+    const hit = played === String(move);
+    const bits = hit ? Math.log2(moves.length) : 0;
+    position = game.play(position, played);
+    const replies = [];
+    for (;;) {
+      const r = game.result(position);
+      if (r) { finished.push({ g, result: r, position, odds: game.odds(game.start()) }); break; }
+      if (game.turn(position) !== "opponent") break;
+      const m = String(game.opponent(position));
+      replies.push(m);
+      position = game.play(position, m);
+    }
+    const t = { n, g, position, moves, k: moves.length, intent: String(move), round: null, beacon: null, index, played, hit, bits: round6(bits), replies, result: game.result(position) ? finished[finished.length - 1].result : null };
+    turns.push(t);
+    return t;
+  }
+
+  function quickNextGame() {
+    if (!game.result(position)) throw new Error("this game isn't over");
+    if (g >= games) throw new Error("the run is over");
+    g++;
+    position = game.start();
+    const replies = [];
+    for (;;) {
+      const r = game.result(position);
+      if (r) { finished.push({ g, result: r, position, odds: game.odds(game.start()) }); break; }
+      if (game.turn(position) !== "opponent") break;
+      const m = String(game.opponent(position));
+      replies.push(m);
+      position = game.play(position, m);
+    }
+    return { replies };
+  }
+
   function end() {
     const sum = summary();
     add("end", { turns: turns.length, hits: sum.hits.hits, bits: round6(sum.bits.total), games: finished.length, wins: sum.games.wins });
@@ -166,6 +212,7 @@ export function createRun({ game, source, games, now = () => Date.now() }) {
     get position() { return position; },
     get sealed() { return open ? { n: open.n, round: open.round, hash: open.hash } : null; },
     complete, lock, fetchRound, resolve, nextGame, end, exportData, summary,
+    quickPlay, quickNextGame,
   };
 }
 

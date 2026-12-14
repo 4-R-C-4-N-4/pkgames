@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Crucible · pkgames</title><link rel="stylesheet" href="alchemy.css">
+</head><body>
+<header><a href="../">‹ pkgames</a><span id="clockline">5.0s working</span></header>
+<main>
+<div class="sigil">☿ ─── 🜂 🜃 🜄 🜁 ─── ☉</div><h1>The Crucible</h1>
+<section id="play" inert>
+<p id="intro">Choose an intention block, then hold the crucible for the full working. A local draw happens every 100ms — your intention does not change the odds, only your attention to them.</p>
+<div id="blocks" role="group" aria-label="Intention block">
+  <button id="gold" aria-pressed="true" class="gold">🜚 Gold<small>intend more light</small></button>
+  <button id="lead" aria-pressed="false" class="lead">🜪 Lead<small>intend more dark</small></button>
+  <button id="observe" aria-pressed="false" class="observe">👁 Observe<small>no intention, just watch</small></button>
+</div>
+<div id="vessel">
+  <svg id="crucible" viewBox="0 0 300 220" aria-hidden="true">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="35%"><stop offset="0" stop-color="#fff6d2"/><stop offset="1" stop-color="#372848" stop-opacity="0"/></radialGradient>
+      <linearGradient id="brew" x2="0" y2="1"><stop id="brewTop" offset="0" stop-color="#6b4d8a"/><stop id="brewBot" offset="1" stop-color="#241a38"/></linearGradient>
+    </defs>
+    <rect width="300" height="220" fill="url(#glow)"/>
+    <path d="M60 60 L54 170 Q150 206 246 170 L240 60Z" fill="#1a1227" stroke="#8a6a4f" stroke-width="5"/>
+    <clipPath id="bowl"><path d="M64 64 L58 168 Q150 200 242 168 L236 64Z"/></clipPath>
+    <g clip-path="url(#bowl)">
+      <rect id="level" x="40" y="140" width="220" height="90" fill="url(#brew)"/>
+      <g id="particles"></g>
+    </g>
+    <path d="M60 60 L54 170 Q150 206 246 170 L240 60Z" fill="none" stroke="#c99a5e" stroke-width="5"/>
+    <ellipse cx="150" cy="60" rx="90" ry="14" fill="#2d2140" stroke="#c99a5e" stroke-width="4"/>
+  </svg>
+  <div id="tally"><span id="tallyGold">🜚 0</span><span id="tallyLead">🜪 0</span></div>
+</div>
+<button id="hold">Hold to begin the working</button>
+<div id="progress" role="status" aria-live="polite">Sample 00 / 50</div>
+<progress max="50" value="0"></progress>
+<div id="feedback" role="status">Press and hold Space, or touch and hold the crucible, for the full 5.0s.</div>
+</section>
+<section hidden id="result">
+<h2></h2>
+<p id="report"></p>
+<p id="stats"></p>
+<div id="session"><h3>Score by block · this session</h3><div id="totals"></div></div>
+<div id="actions">
+<button id="replay" disabled>▶ Replay · same recorded samples, no new draws</button>
+<button id="again">New working</button>
+<button id="export" disabled>Export run · JSON</button>
+<button id="reset">Reset session</button>
+</div>
+</section>
+<p id="storage">Saved in this browser only</p>
+<details><summary>What is this?</summary>
+<p>Every 100ms your browser draws one bit from Web Crypto — a local coin flip with no server, no account, no money. Gold scores when the bit is 1, Lead scores when the bit is 0, Observe scores nothing and just records the split. Chance gives 50% either way; a streak doesn't prove intention works.</p>
+<p>Releasing early does not discard the working — every sample already drawn is kept and scored, just marked interrupted. Replay re-plays the exact recorded samples from a finished run with no new draws, so you can watch it again or double-check the score.</p>
+<p>Draws are scheduled against absolute deadlines, not "one per tick" — if the tab is backgrounded or throttled, the crucible catches up every overdue sample the moment it wakes, instead of stretching the working out.</p>
+</details>
+</main><script type="module" src="app.js"></script></body></html>
