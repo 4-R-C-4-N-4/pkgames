@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Monkey Temple · pkgames</title><link rel="stylesheet" href="style.css"></head>
+<body><header><a href="../">‹ pkgames</a><span>Expedition <b id="room">01</b> / 12</span></header>
+<main><h1>Monkey Temple</h1><p id="prompt"></p>
+<section id="jungle">
+<svg viewBox="0 0 480 260" aria-hidden="true" class="back">
+ <defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#fa8c63"/><stop offset="1" stop-color="#ffea9a"/></linearGradient>
+ <path id="leaf" d="M0 0 Q80 -12 143 62L85 34 109 80 57 41 66 94 24 53 7 151Z"/></defs>
+ <path fill="url(#sun)" d="M0 0h480v260H0z"/><circle fill="#ffeeb2" cx="240" cy="88" r="63"/>
+ <path fill="#bc6656" d="M0 75L68 42 110 130 175 100 212 140 319 53 381 120 490 52V260H0Z"/>
+ <path fill="#477359" d="M0 83L137 148 182 119 240 158 379 102 400 135 480 80V260H0Z"/>
+ <path fill="#285250" d="M0 125L95 156 180 142 233 180 331 139 412 177 480 99V260H0Z"/>
+ <g fill="#0c3938"><use href="#leaf"/><use href="#leaf" transform="translate(480) scale(-1 1)"/></g>
+ <path d="M179 260L227 157H253L301 260" fill="#af8452"/>
+ <path d="M170 260L226 159H254L310 260" stroke="#6f5d3e" stroke-width="11" stroke-dasharray="5 8" fill="none"/>
+</svg>
+<div id="doors" inert><button id="left"><i></i>A · Left</button><button id="right"><i></i>D · Right</button></div>
+<svg id="pip" viewBox="0 0 140 158" aria-hidden="true">
+ <g stroke="#442039" stroke-width="5" stroke-linecap="round" fill="#a8482c">
+ <path d="M90 123C145 147 143 80 120 95Q110 102 124 107" stroke-width="10" fill="none"/>
+ <path d="M32 144Q35 84 70 85Q103 82 105 144Z"/><ellipse fill="#ffcf80" cx="69" cy="124" rx="19" ry="21"/>
+ <path d="M39 105L17 124M99 105L119 122" stroke-width="14"/>
+ <circle cx="24" cy="60" r="20" fill="#ffb565"/><circle cx="116" cy="60" r="20" fill="#ffb565"/>
+ <path d="M23 62Q23 24 58 18L51 5 83 17Q116 20 117 62C126 127 10 127 23 62Z"/>
+ <path d="M34 60Q32 25 70 44Q108 25 106 60C126 115 16 115 34 60Z" fill="#ffe1a4" stroke="none"/>
+ <g fill="#321b32" stroke="none"><ellipse cx="51" cy="63" rx="8" ry="11"/><ellipse cx="89" cy="63" rx="8" ry="11"/><g fill="white"><circle cx="54" cy="59" r="3"/><circle cx="92" cy="59" r="3"/></g></g>
+ <path d="M57 83Q70 99 83 83" fill="none"/><path d="M48 106Q70 117 92 106" stroke="#ff4938" stroke-width="10"/>
+ <ellipse cx="43" cy="143" rx="18" ry="10"/><ellipse cx="93" cy="143" rx="18" ry="10"/></g>
+</svg><div id="basket">🍌 <b id="fruit">0</b></div>
+</section>
+<div id="status" role="status">Pick a door or press A / D.</div>
+<div id="results" hidden><h2></h2><p id="odds"></p><button id="again">Another expedition</button></div>
+<ol id="map" aria-label="Route"></ol>
+<p id="key">Gold gates pay 3 bananas. Other gates pay 1.</p>
+<button id="save" disabled>Export route · JSON</button>
+<details><summary>Field notes</summary>Choose before a fresh 50/50 Web Crypto draw. The arrow records your pick. A bright tile means a hit. Each expedition randomly asks you to feed Pip, predict, or influence; only the words change. We score correct doors, not banana value. A lucky run is not evidence of psychic ability. Only the latest journey is kept here. Export before restarting.</details>
+</main><script type="module" src="app.js"></script></body></html>
