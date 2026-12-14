@@ -83,7 +83,12 @@ export function mountBoardApp(cfg) {
     render();
   }
 
-  function setBusy(v) { busy = v; render(); }
+  function setBusy(v) {
+    busy = v;
+    // A seal belongs to this run until the signed draw and replies settle.
+    if ($("btn-quick")) $("btn-quick").disabled = v;
+    render();
+  }
 
   // ---------- quick local play: instant, offline, its own RNG ----------
   function quickPlay(move) {
@@ -124,6 +129,7 @@ export function mountBoardApp(cfg) {
     want = null;
     between = false;
     quick = $("btn-quick") ? $("btn-quick").getAttribute("aria-pressed") === "true" : false;
+    if ($("btn-export-now")) $("btn-export-now").disabled = quick;
     body.classList.remove("done");
     $("results").hidden = true;
     $("run-length").textContent = runGames;
