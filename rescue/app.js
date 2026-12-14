@@ -81,8 +81,8 @@ function choose(side){
   document.querySelector('progress').value=count;
   const feedback=$('feedback');
   const label = ['Left','Right'];
-  const outcome=t.hit?'Meal found!':'Miss';
-  feedback.textContent=`Picked ${label[t.choice]} · Draw ${label[t.target]} · ${outcome}`;
+  const outcome=t.hit?'Meal found!':'Empty bowl';
+  feedback.textContent=`Picked ${label[t.choice]} · Food: ${label[t.target]} · ${outcome}`;
   sides[t.target].className='win';
   if(!t.hit)sides[side].className='miss';
   sides.forEach(b=>b.disabled=true);

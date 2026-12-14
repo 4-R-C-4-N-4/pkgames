@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Puppy Rescue · pkgames</title><link rel="stylesheet" href="rescue.css">
+<title>Puppy Rescue · pkgames</title><link rel="stylesheet" href="rescue.css?v=bowls">
 </head><body>
 <header><a href="../">‹ pkgames</a><button id="sound">Sound off</button></header>
 <main>
@@ -29,7 +29,7 @@
       <path d="M176 116Q210 137 244 116" fill="none" stroke="#f04766" stroke-width="13"/>
       <g id="head">
         <path d="M154 79Q147 21 209 24Q268 20 266 80C275 143 144 144 154 79Z"/>
-        <path d="M180 31C137 3 102 125 148 100Z M240 31C283 3 318 125 272 100Z" fill="var(--ear)"/>
+        <path id="ears" d="M180 31C137 3 102 125 148 100Z M240 31C283 3 318 125 272 100Z" fill="var(--ear)"/>
         <g stroke="none"><path d="M200 26Q211 24 220 26L216 55Q217 80 235 87C259 122 161 132 184 87Q206 75 200 26" fill="#fff0cd"/>
           <g id="eyes"><use href="#eye" x="184" y="73"/><use href="#eye" x="236" y="73"/></g>
           <path d="M198 89Q210 82 222 89Q210 107 198 89" fill="#321f37"/>
@@ -47,11 +47,11 @@
   </svg>
   <div id="ration"></div>
 </div>
-<p id="hint">Find 5 meals in 10 picks for each pup.</p>
+<p id="hint">Pick a bowl. Find 5 meals in 10 tries per pup.</p>
 <div id="progress">Pick 01 / 40</div><progress max="40" value="0"></progress>
 <div class="doors">
-<button id="left" aria-label="Left chest, A"><i></i>A · Left</button>
-<button id="right" aria-label="Right chest, D"><i></i>D · Right</button>
+<button id="left" aria-label="Left bowl, A"><span class="dish" aria-hidden="true"><span class="kibble"></span><span class="lid"></span></span>A · Left</button>
+<button id="right" aria-label="Right bowl, D"><span class="dish" aria-hidden="true"><span class="kibble"></span><span class="lid"></span></span>D · Right</button>
 </div>
 <div role="status" id="feedback">Tap or press A / D</div>
 </section>
@@ -60,6 +60,6 @@
 <p id="storage">Saved in this browser only</p>
 <button id="export" disabled>Export history · JSON</button>
 <details><summary>Rules &amp; odds</summary>
-<p>Pick a supply chest with A or D. After your choice, your browser draws a side with equal odds. The glowing chest has food. Fill each bowl with five meals in ten picks to clear the storm. Extra hits count toward accuracy, not the next bowl.</p>
+<p>Pick a covered bowl with A or D. After your choice, your browser draws a side with equal odds. The glowing bowl has food. Fill each bowl with five meals in ten picks to clear the storm. Extra hits count toward accuracy, not the next bowl.</p>
 <p>Leaving saves a partial record, not a resumable run. Export between runs.</p></details>
-</main><script type="module" src="app.js"></script></body></html>
+</main><script type="module" src="app.js?v=bowls"></script></body></html>

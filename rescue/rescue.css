@@ -11,11 +11,21 @@ p{line-height:1.5;color:#d2c9df;margin:12px auto}
 #progress,h3,#storage{font:11px monospace;text-transform:uppercase;letter-spacing:.13em;color:#c8b6dc}
 progress{width:70%;height:5px;accent-color:#eac288}
 .doors{display:flex;gap:4%;margin:14px auto;max-width:480px}
-.doors button{width:48%;padding:0 0 17px;border-radius:50% 50% 8px 8px;background:radial-gradient(ellipse,#51365f,#150f24 69%);box-shadow:inset 0 0 0 5px #16101d,inset 0 0 0 6px #5e4664;letter-spacing:.12em}
-i{display:block;position:relative;margin:34% auto 15%;width:66%;aspect-ratio:1.55;border-radius:20% 20% 7% 7%;background:linear-gradient(90deg,transparent 10%,#eab765 10% 16%,transparent 16% 84%,#eab765 84% 90%,transparent 90%),linear-gradient(#ac563d,#49203b 40%,#ffd68a 41% 46%,#351728 47% 50%,#873b36 51%,#421e30);border:3px solid #d9a458;box-shadow:0 9px 14px #090416,inset 0 3px #ffdf9f;transition:transform .2s}
-i:after{content:'♦';position:absolute;left:38%;top:26%;width:24%;background:#f1c778;color:#41213b;border-radius:20%;font-size:clamp(17px,5vw,29px)}
-.doors .win{border-color:gold;box-shadow:0 0 32px #ffce6677}
-.win i{transform:translateY(-10%);filter:brightness(1.5)}.miss i{opacity:.4}
+.doors button{width:48%;padding:6px 0 10px;border:2px solid #517b8d;border-radius:22px;background:linear-gradient(#123346,#102235);font:bold 15px system-ui;color:#fff2cd}
+.doors button:is(:hover,:focus-visible){border-color:#ffdb94}
+.doors .win{border-color:gold;box-shadow:0 0 20px #ffce6666}
+.dish{display:block;position:relative;margin:auto;width:84%;aspect-ratio:1.25;filter:drop-shadow(0 5px 3px #050d1c80)}
+.dish:before,.dish:after,.lid:before,.lid:after{content:'';position:absolute}
+.dish:before{inset:60% 7% 6%;border-radius:15% 15% 45% 45%;background:linear-gradient(90deg,#9a2339,#ff6565 28%,#df334c 76%,#8b1642);box-shadow:0 4px #641932}
+.dish:after{inset:49% 6% 26%;border-radius:50%;border:4px solid #ff9382;background:linear-gradient(#591932,#962942)}
+.kibble{display:none;position:absolute;z-index:1;inset:44% 17% 31%;border-radius:50%;background:radial-gradient(circle at 30% 35%,#ffcc6c 6%,#d58838 33%,#844526 40%,transparent 44%) 0 0/15px 14px,radial-gradient(circle,#efac51 40%,#7d3824 46%) 7px 6px/15px 14px}
+.win .kibble{display:block}
+.lid{position:absolute;z-index:2;inset:23% 6% 31%;border-radius:50% 50% 48% 48% / 79% 79% 21% 21%;background:linear-gradient(110deg,#7694af 12%,#fff 34%,#b6d1e0 57%,#63829b 78%,#d4e6ef);box-shadow:inset 0 2px 2px white,0 3px #44607a}
+.lid:before{inset:-22% 41% 94%;border-radius:50%;background:radial-gradient(at 35% 25%,white,#96b4ca 52%,#41506c)}
+.lid:after{inset:59% -2% 0;border-radius:50%;border-bottom:5px solid #edf8ff}
+.doors button:disabled .lid{transform:translateY(-75%) rotate(-10deg);opacity:0;transition:transform .32s ease-out,opacity .18s .14s}
+.doors #right:disabled .lid{transform:translateY(-75%) rotate(10deg)}
+.miss{border-color:#ff9382}
 #feedback{font-size:21px;min-height:30px}
 details{margin:20px auto;line-height:1.6}details p{text-align:left}
 body{background:radial-gradient(ellipse at top,#1b5061,#081627 72%);font-family:system-ui,sans-serif}
@@ -39,16 +49,17 @@ h1{font:bold 30px system-ui;margin:0 auto 6px;color:#ffe8a0}
 #eyes{transform-origin:210px 73px;animation:blink 3s infinite}
 .yum #treat{animation:snack .55s ease-out}
 .yum #head{animation:bounce .54s ease-in-out}
-.oops #head{animation:shake .45s ease-in-out}
+#ears{transform-origin:210px 32px}
+.yum #ears{transform:scaleY(.55) scaleX(1.08);transition:transform .16s}
+.oops #head{animation:none;transform:rotate(13deg)}
+#rescue:not(.yum):not(.oops) #eyes{animation:blink 3s infinite,look 1.8s infinite alternate}
+@keyframes look{0%,35%{translate:-4px 2px}65%,100%{translate:4px 2px}}
 #hint{margin:9px auto 3px}#feedback{font-size:clamp(15px,4vw,19px)}
 .doors{max-width:340px;margin:6px auto 10px}.doors button{padding-bottom:9px}
-i{width:58%;margin:20% auto 9%}
-.doors button:disabled:not(.win){filter:grayscale(.8);opacity:.55}
 @keyframes rain{to{transform:translate(-42px,46px)}}
 @keyframes wag{to{transform:rotate(32deg)}}
 @keyframes tilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
 @keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.05)}}
 @keyframes snack{0%{transform:translate(var(--from),56px);opacity:1}65%{transform:translate(0,-47px);opacity:1}100%{opacity:0}}
 @keyframes bounce{50%{transform:translateY(-16px)}}
-@keyframes shake{25%,75%{transform:translate(-7px,6px)}50%{transform:translate(7px,6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -33,13 +33,17 @@ const assert=require('node:assert/strict');
  assert.match(await p.innerText('#mission'),/Biscuit/i);
  assert.deepEqual((await history()).map(r=>r.id),['pup']);
  assert(await p.isVisible('#rescue'));
+ assert.equal(await p.getByRole('button',{name:/bowl/i}).count(),2);
+ assert.equal(await p.locator('.lid').count(),2);
  for(let i=0;i<40;i++){
    if(i===0)await p.click('#left'); else await p.keyboard.press(i%2?'d':'a');
    assert(await p.isDisabled('#left'));
    assert.equal(await p.getAttribute('#rescue','data-pup'),String(Math.floor(i/10)));
    const winner=await p.locator('.win').getAttribute('id');
+   assert.equal(await p.locator('.kibble:visible').count(),1);
+   assert(await p.isVisible('.win .kibble'));
    const message=await p.innerText('#feedback');
-   assert(message.includes(`Picked ${i%2?'Right':'Left'} · Draw ${winner==='right'?'Right':'Left'}`),message);
+   assert(message.includes(`Picked ${i%2?'Right':'Left'} · Food: ${winner==='right'?'Right':'Left'}`),message);
    await p.clock.fastForward(1200);
  }
  await p.waitForSelector('#result');
