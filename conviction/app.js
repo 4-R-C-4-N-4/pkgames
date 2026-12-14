@@ -1,6 +1,6 @@
 import {
-  start, bank, risk, remaining, treasure, accuracyByConfidence,
-  simulateShadowRuns, histogram, exactHistogram,
+  start, bank, risk, remaining, treasure, accuracyByConfidence, allowedMax,
+  simulateShadowRuns, histogram, exactHistogram, matchedShadow,
   SLOTS, TURNS, TOKENS, MAX_CONFIDENCE,
 } from '../games/conviction.js';
 import {tailAtLeast} from '../core/stats.js';
@@ -22,8 +22,8 @@ let run=start(), locked=false, ready=performance.now(), saved=false, confidence=
 
 function setConfidence(c){
   if(locked)return;
-  const left=remaining(run);
-  if(c>left)return;
+  const max=allowedMax(run);
+  if(c>max)return;
   confidence=c;
   confBtns.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.c)===c));
   $('bank').disabled=false;
@@ -32,8 +32,9 @@ function setConfidence(c){
 }
 function refreshTokens(){
   const left=remaining(run);
-  $('tokens').textContent=`Tokens left: ${left}`;
-  confBtns.forEach(b=>b.disabled = locked || Number(b.dataset.c)>left || Number(b.dataset.c)>MAX_CONFIDENCE);
+  const max=allowedMax(run);
+  $('tokens').textContent=`Tokens left: ${left} · Max allowed this turn: ${max}`;
+  confBtns.forEach(b=>b.disabled = locked || Number(b.dataset.c)>max);
 }
 function resetAction(){
   confidence=null;inGrid=false;
@@ -80,10 +81,15 @@ function pickChest(i){
   chestBtns.forEach(b=>b.disabled=true);
   setTimeout(()=>record(t),800);
 }
-function drawHistogram(){
-  const runs=simulateShadowRuns(500);
-  const h=histogram(runs);
-  const exact=exactHistogram(500);
+function drawHistogram(risks){
+  if(risks===0){
+    $('histogram').replaceChildren();
+    $('shadowNote').textContent='No risk turns this run — every stake was banked, so there is no hit-count distribution to compare.';
+    return;
+  }
+  const runs=simulateShadowRuns(500,undefined,risks);
+  const h=histogram(runs,risks);
+  const exact=exactHistogram(500,risks);
   const max=Math.max(...h,...exact,1);
   $('histogram').replaceChildren(...h.map((v,i)=>{
     const bar=document.createElement('div');
@@ -99,7 +105,7 @@ function drawHistogram(){
     bar.append(obs,exp);
     return bar;
   }));
-  $('shadowNote').textContent=`Bars: 500 simulated shadow runs by hit count (0-${TURNS}). Dashed line: exact chance from independent 25% trials (tailAtLeast).`;
+  $('shadowNote').textContent=`Bars: 500 simulated shadow runs by hit count (0-${risks}), conditioned on this run's ${risks} risk turns. Dashed line: exact chance from independent 25% trials (tailAtLeast).`;
 }
 function finish(){
   const risks=run.turns.filter(t=>t.action==='risk');
@@ -120,7 +126,9 @@ function finish(){
     return row;
   }));
   $('haul').textContent=`Banked ${run.turns.filter(t=>t.action==='bank').length} turns · Risked ${risks.length} turns`;
-  drawHistogram();
+  const shadow=matchedShadow(run);
+  $('shadowRun').textContent=`Matching shadow (same bank/risk/stakes, fresh independent picks): ${shadow.treasure} treasure · ${shadow.hits}/${shadow.risks} risk hits`;
+  drawHistogram(risks.length);
   $('export').disabled=false;
   $('again').focus();
 }

@@ -13,14 +13,14 @@ progress{width:70%;height:5px;accent-color:#6fd3ff}
 .grid button{min-width:0}
 .grid button{aspect-ratio:1;border-radius:14%;background:radial-gradient(ellipse,#223349,#0d1119 70%);box-shadow:inset 0 0 0 5px #0a0e15,inset 0 0 0 6px #345069;font-size:14px;letter-spacing:.1em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .grid button .slotnum{font:bold 20px monospace;color:#7fe3ff}
-.grid button .mark{font-size:10px;text-transform:uppercase;letter-spacing:.08em;min-height:12px}
-.grid .mark.coveted{color:#ffd24a}
-.grid .mark.ordinary{color:#7a93a6}
 .grid button.win{border-color:gold;box-shadow:0 0 32px #ffce6677}
 .grid button.win .slotnum{color:#ffd24a}
 .grid button.miss{filter:grayscale(.6);opacity:.55}
 #feedback{font-size:20px;min-height:30px;color:#8be6ff;text-shadow:0 0 18px #4cc9e055}
-#condition{font:11px monospace;text-transform:uppercase;letter-spacing:.13em;color:#ffd24a;margin:6px auto}
+#condition{font:11px monospace;text-transform:uppercase;letter-spacing:.13em;color:#ffd24a;margin:6px auto;min-height:14px}
+.target{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:14px auto;max-width:460px}
+.target button[aria-pressed=true]{border-color:#ffd24a;background:#2a2213}
+#setComplete{color:#ffd24a;font:13px monospace;text-transform:uppercase;letter-spacing:.1em}
 h3{border-top:1px solid #30465c;padding-top:17px}
 #cabinet{display:grid;grid-template-columns:repeat(6,1fr);font-size:12px;gap:7px}
 b{display:block;margin:4px auto 6px;width:22px;height:22px;clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%);background:conic-gradient(from 10deg,#fff,var(--gem),#223349,var(--gem),white)}

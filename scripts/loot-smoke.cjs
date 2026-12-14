@@ -12,11 +12,18 @@ const assert=require('node:assert/strict');
 
  // --- Missing Stone -------------------------------------------------
  await p.goto(base+'stone/');
- await p.waitForSelector('.grid button[data-i="0"]');
+ await p.waitForSelector('.target button');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ // no location is ever revealed before the pre-run choice
+ assert(await p.isHidden('.grid button[data-i="0"]') || await p.evaluate(()=>document.getElementById('play').hidden));
+ await p.click('.target button[data-i="1"]'); // covet the Locket
+ await p.waitForSelector('.grid button[data-i="0"]');
  await p.clock.install();
+ const conds=new Set();
  for(let i=0;i<30;i++){
    const choice=i%4;
+   const cond=(await p.innerText('#condition')).toLowerCase();
+   conds.add(cond.includes('hidden')?'hidden':cond.includes('coveted')?'coveted':cond.includes('other')?'other':'none');
    if(i===0)await p.click('.grid button[data-i="0"]');
    else await p.keyboard.press(String(choice+1));
    assert(await p.isDisabled('.grid button[data-i="0"]'));
@@ -24,15 +31,23 @@ const assert=require('node:assert/strict');
    assert(message.includes(`Picked urn ${choice+1}`),message);
    await p.clock.fastForward(900);
  }
+ assert.deepEqual([...conds].sort(),['coveted','hidden','other']);
  await p.waitForSelector('#result');
  const [stoneFile]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);
  const stoneData=JSON.parse(require('node:fs').readFileSync(await stoneFile.path()));
  assert.equal(stoneData[0].turns.length,30);
- assert(stoneData[0].turns.every((t,i)=>t.choice===i%4 && t.hit===(t.choice===t.location)));
- const conds=['coveted','ordinary','hidden'];
- for(const c of conds) assert.equal(stoneData[0].turns.filter(t=>t.condition===c).length,10);
- console.log('Missing Stone: 30 picks, mixed conditions, export OK');
+ assert.equal(stoneData[0].target,1);
+ assert(stoneData[0].turns.every((t,i)=>t.choice===i%4 && t.hit===(t.choice===t.location) && typeof t.artifact==='string'));
+ const condNames=['coveted','other','hidden'];
+ for(const c of condNames) assert.equal(stoneData[0].turns.filter(t=>t.condition===c).length,10);
+ // coveted turns always show the covetted prize; other turns never do
+ assert(stoneData[0].turns.filter(t=>t.condition==='coveted').every(t=>t.prize===1));
+ assert(stoneData[0].turns.filter(t=>t.condition==='other').every(t=>t.prize!==1));
+ console.log('Missing Stone: pre-choice, 30 picks, mixed conditions, export OK');
  await p.click('#again');
+ await p.waitForSelector('.target button');
+ await p.keyboard.press('3'); // choose target by keyboard
+ await p.waitForSelector('.grid button[data-i="0"]');
  await p.keyboard.press('2');
  await p.clock.fastForward(900);
  assert.match(await p.innerText('#progress'),/02/);
@@ -43,7 +58,10 @@ const assert=require('node:assert/strict');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  let banked=0, risked=0;
  for(let turn=0;turn<15;turn++){
-   const stake = turn%3===2 ? 2 : 1; // 10 turns at 1 + 5 turns at 2 = exactly the 20-token pool
+   const tokensLine = await p.innerText('#tokens');
+   const allowed = Number(tokensLine.match(/max allowed this turn: (\d+)/i)[1]);
+   assert(allowed>=1 && allowed<=4);
+   const stake = turn===0 ? Math.min(4,allowed) : (turn%3===2 ? Math.min(2,allowed) : Math.min(1,allowed)); // high early stake, never deadlocks
    await p.keyboard.press(String(stake));
    assert.equal(await p.getAttribute(`#confidence button[data-c="${stake}"]`,'aria-pressed'),'true');
    if(turn%2===0){
@@ -61,14 +79,29 @@ const assert=require('node:assert/strict');
  await p.waitForSelector('#result');
  const h2=await p.innerText('h2');
  assert(h2.includes(`/${risked} risk hits`),h2);
+ const shadowLine=await p.innerText('#shadowRun');
+ assert(shadowLine.includes(`/${risked} risk hits`),shadowLine); // matching shadow conditioned on the same risk count
  const histBars=await p.locator('#histogram .bar').count();
- assert.equal(histBars,16); // TURNS + 1
+ assert.equal(histBars,risked+1); // conditioned on actual risk count, not always 15
  const [convFile]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);
  const convData=JSON.parse(require('node:fs').readFileSync(await convFile.path()));
  assert.equal(convData[0].turns.length,15);
  assert.equal(convData[0].turns.filter(t=>t.action==='bank').length,banked);
  assert.equal(convData[0].turns.filter(t=>t.action==='risk').length,risked);
- console.log('Conviction & Shadow: 15 turns, bank/risk, histogram, export OK');
+ console.log('Conviction & Shadow: 15 turns, max-stake no-deadlock flow, matching shadow, export OK');
+ await p.click('#again');
+
+ // --- all-bank run: zero risk turns must not break the shadow/histogram ---
+ for(let turn=0;turn<15;turn++){
+   await p.keyboard.press('1');
+   await p.keyboard.press('b');
+   await p.clock.fastForward(1000);
+ }
+ await p.waitForSelector('#result');
+ const zeroNote=await p.innerText('#shadowNote');
+ assert(zeroNote.toLowerCase().includes('no risk turns'),zeroNote);
+ assert.equal(await p.locator('#histogram .bar').count(),0);
+ console.log('Conviction & Shadow: zero-risk run handled without a misleading chart');
  await p.click('#again');
  await p.keyboard.press('1');
  await p.keyboard.press('b');
