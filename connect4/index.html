@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>pkgames · four-in-row · pushing the draw</title>
+  <meta name="description" content="A four-in-a-row dropping game played as a psychokinesis test: your drops are picked by a public randomness beacon.">
+  <meta property="og:title" content="pkgames · four-in-row · pushing the draw">
+  <meta property="og:description" content="A four-in-a-row dropping game played as a psychokinesis test: your drops are picked by a public randomness beacon.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://4-r-c-4-n-4.github.io/pkgames/connect4/">
+  <link rel="canonical" href="https://4-r-c-4-n-4.github.io/pkgames/connect4/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%23c9b37e' stroke-width='8'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="connect4.css">
+  <link rel="preconnect" href="https://api.drand.sh" crossorigin>
+</head>
+<body data-mode="table">
+  <header class="top">
+    <div class="title">
+      <h1>· four-in-row ·</h1>
+      <p class="sub">pushing the draw</p>
+      <p class="games"><a href="../">pkgames</a> · <span aria-current="page">four-in-row</span></p>
+    </div>
+    <nav class="modes" aria-label="View">
+      <button type="button" class="mode-btn" data-mode="table" aria-pressed="true">Table</button>
+      <button type="button" class="mode-btn" data-mode="record" aria-pressed="false">Record</button>
+      <button type="button" id="btn-quick" aria-pressed="false" title="Play offline, instantly, no beacon">Quick play</button>
+    </nav>
+  </header>
+
+  <section class="tally" aria-live="polite">
+    <span>game <b id="game-no">1</b>/<span id="run-length">7</span></span>
+    <span>hits <b id="hits">0</b></span>
+    <span>bits <b id="bits">0.0</b></span>
+    <span>chance <b id="expected">0.0</b></span>
+  </section>
+
+  <main>
+    <section id="table" class="view" aria-label="Table">
+      <div class="board-area">
+        <div class="board" id="board" role="grid" aria-label="Board"></div>
+      </div>
+      <p class="verdict" id="verdict" aria-live="polite"></p>
+      <p class="status" id="status" aria-live="polite"></p>
+      <p class="seal-line" id="seal-line"></p>
+    </section>
+
+    <section id="record" class="view" aria-label="Record" hidden>
+      <div class="screen" id="screen" role="log" aria-live="polite"></div>
+    </section>
+
+    <section id="results" class="results" hidden aria-labelledby="results-title">
+      <h2 id="results-title">· the run ·</h2>
+      <div class="stats">
+        <div><span class="num" id="r-bits">0.0</span><span class="lbl">bits</span></div>
+        <div><span class="num" id="r-expected">0.0</span><span class="lbl">by chance</span></div>
+        <div><span class="num" id="r-z">0.00</span><span class="lbl">z-score</span></div>
+      </div>
+      <p class="pline" id="r-p"></p>
+      <table class="tiers" aria-label="Hits and wins against chance">
+        <thead><tr><th></th><th>tries</th><th>hits</th><th>by chance</th><th>p</th></tr></thead>
+        <tbody id="r-rows"></tbody>
+      </table>
+      <ol class="game-strip" id="r-strip" aria-label="Every game in the run"></ol>
+      <p class="verify" id="r-verify"></p>
+      <div class="actions">
+        <button type="button" id="btn-new" class="primary">New run</button>
+        <button type="button" id="btn-export">Export log</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="picks" id="picks" aria-label="Your push">
+    <div class="lockbar">
+      <div class="guess-text">
+        <span class="guess-name" id="push-name">Tap the column you want.</span>
+        <span class="guess-odds" id="push-odds">the beacon picks your drop</span>
+      </div>
+      <button type="button" id="btn-lock" class="primary" disabled>Lock it in</button>
+    </div>
+  </footer>
+
+  <details class="about">
+    <summary>How it works</summary>
+    <p>Our own 7×6 dropping-piece board (not a reproduction of any branded set). Whoever gets four of their pieces in a row — across, up-down, or diagonal — first wins. You're X and drop first, but the column isn't yours to choose outright: push for the one you want and lock it in. A public randomness beacon picks the actual column, from whichever aren't full. The opponent's rule is fixed: complete four of its own if it can, otherwise block four of yours, otherwise play centre-out (4, 3, 5, 2, 6, 1, 7).</p>
+    <p>Locking in seals your push as a SHA-256 hash tied to a future round of the <a href="https://drand.love" rel="noopener">drand</a> quicknet beacon. When the round comes out, its signature is checked and the column is drawn from the open ones by a fixed public rule. A hit scores log<sub>2</sub> k bits, k the number of open columns.</p>
+    <p>Quick play, in the header, skips the beacon: drops play out instantly from this device's own randomness, for trying the game offline. A quick-play run isn't sealed and its log can't be checked.</p>
+    <p>A run is 7 games. Nothing is stored or sent anywhere except beacon requests in drand mode.</p>
+    <div class="about-actions">
+      <button type="button" id="btn-export-now">Export the log so far</button>
+    </div>
+    <label class="check-log">Check an exported log <input type="file" id="log-file" accept="application/json,.json"></label>
+    <p class="verify" id="file-verify"></p>
+  </details>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

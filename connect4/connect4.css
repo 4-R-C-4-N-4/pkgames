@@ -1,0 +1,22 @@
+@import url("../ui/board-common.css");
+.board-area { flex-direction: column; gap: 4px; }
+#board {
+  width: min(92vw, 420px);
+  aspect-ratio: 7/6;
+  display: grid;
+  gap: 3px;
+  background: var(--panel);
+  padding: 6px;
+  border-radius: 8px;
+}
+.col-row {
+  width: min(92vw, 420px);
+  display: grid;
+  gap: 3px;
+}
+.cellbtn.col { height: 34px; font-size: .8rem; }
+.cell { border-radius: 50%; background: #1b1b1f; display: grid; place-items: center; }
+.cell.X { background: var(--text); }
+.cell.O { background: var(--muted); }
+.cell.hit { box-shadow: 0 0 10px rgba(201,179,126,.7); }
+.cell.win { outline: 2px solid var(--hit); }

@@ -1,0 +1,37 @@
+/* pkgames · shared board-grid styles for the beacon board games
+   (nim/connect4/mancala/hex/reversi). Each game's own css @imports this and
+   adds only what's specific to its board shape. New file, not touching the
+   existing tictactoe/style.css. */
+.board-area { flex: 1; display: grid; place-items: center; padding: 8px 0; gap: 10px; }
+.board-area .quick-toggle { font-family: var(--mono); font-size: .7rem; }
+
+.cellbtn {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+}
+.cellbtn:disabled { opacity: 1; cursor: default; }
+.cellbtn:hover:not(:disabled) { border-color: var(--accent); }
+.cellbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+.cellbtn.want { border-color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.cellbtn.sealed { animation: hold 1.6s ease-in-out infinite; }
+@keyframes hold { 50% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 16px rgba(201,179,126,.4); } }
+.cellbtn.hit { color: var(--accent); }
+.cellbtn.landed { background: rgba(233,230,223,.08); }
+.cellbtn.new { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.cellbtn.win { box-shadow: 0 0 0 2px var(--hit) inset; }
+
+.game-strip { list-style: none; padding: 0; margin: 12px auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.game-strip li { display: flex; flex-direction: column; align-items: center; gap: 3px; font-family: var(--mono); font-size: .65rem; color: var(--muted); }
+.game-strip li.win { color: var(--hit); }
+.game-strip .mini-txt { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cellbtn.sealed, .cellbtn.new { animation: none; }
+}

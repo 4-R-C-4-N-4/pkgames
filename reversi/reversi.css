@@ -1,0 +1,8 @@
+@import url("../ui/board-common.css");
+.board-area { padding: 10px 0; }
+#board { width: min(94vw, 420px); aspect-ratio: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; background: #063; padding: 6px; border-radius: 8px; }
+.revcell { background: #0a4a28; border-radius: 2px; }
+.revcell.legal::after { content: ""; position: absolute; inset: 38%; border-radius: 50%; background: rgba(201,179,126,.35); }
+.disc { width: 78%; height: 78%; border-radius: 50%; display: block; }
+.disc.X { background: #1a1a1a; box-shadow: inset 0 0 4px #000; }
+.disc.O { background: #eee; box-shadow: inset 0 0 4px #999; }
