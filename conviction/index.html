@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conviction &amp; Shadow · pkgames</title><link rel="stylesheet" href="conviction.css">
+</head><body>
+<header><a href="../">‹ pkgames</a><a href="../vault/">The Vault ›</a></header>
+<main>
+<h1>Conviction &amp; Shadow</h1>
+<section id="play" inert>
+<p id="hint">15 turns, 20 confidence tokens. Stake confidence before you act — win or lose, it's spent. Then bank a safe treasure or risk a pick on four chests.</p>
+<div id="tokens">Tokens left: 20</div>
+<div id="progress">Turn 01 / 15</div><progress max="15" value="0"></progress>
+<div id="stage">
+<div id="confidence" role="group" aria-label="Stake confidence, keys 1-4">
+<button data-c="1" aria-label="Confidence 1">1</button>
+<button data-c="2" aria-label="Confidence 2">2</button>
+<button data-c="3" aria-label="Confidence 3">3</button>
+<button data-c="4" aria-label="Confidence 4">4</button>
+</div>
+<div id="action">
+<button id="bank" disabled>Bank · B</button>
+<button id="riskBtn" disabled>Risk · R</button>
+</div>
+<div class="grid" role="group" aria-label="Pick a chest">
+<button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button><button data-i="3">4</button>
+</div>
+</div>
+<div role="status" id="feedback">Choose a confidence level, then Bank or Risk</div>
+</section>
+<section hidden id="result"><h2></h2><p id="stats"></p>
+<h3>Your accuracy by confidence (risk turns)</h3><div id="acc"></div>
+<div id="haul"></div>
+<h3>Shadow player · 500 simulated runs</h3>
+<div id="histogram"></div>
+<p id="shadowNote"></p>
+<button id="again">New run</button></section>
+<p id="storage">Saved in this browser only</p>
+<button id="export" disabled>Export history · JSON</button>
+<details><summary>Rules &amp; odds</summary>
+<p>15 turns, a shared pool of 20 confidence tokens. Each turn you first stake 1-4 tokens of confidence — spent whether you win or lose — then either bank (a guaranteed 1 treasure, no draw) or risk a chest pick among four (25% chance each, drawn by your browser with Web Crypto only after you pick).</p>
+<p>A risk hit pays confidence × 2 treasure; a miss pays nothing. Staking more confidence doesn't change your odds of hitting — the end screen compares your accuracy at each confidence level to check that.</p>
+<p>The shadow player plays the same mechanics with uniformly random picks every turn, 500 times, and the histogram compares the shadow's simulated hit counts with the exact chance distribution from independent 25% trials.</p>
+<p>No money or public verification. Confidence is a strategy choice, not a probability — don't read a hot streak as proof it works.</p></details>
+</main><script type="module" src="app.js"></script></body></html>

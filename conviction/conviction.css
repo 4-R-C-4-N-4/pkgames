@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:12px;max-width:640px;min-height:100vh;text-align:center;color:#eee8da;background:radial-gradient(ellipse at 50% 40%,#3a2518,transparent 63%),#120d0a;font:16px Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+a,button,summary{cursor:pointer;color:#f3b26a;text-decoration:none}
+button{font:14px Georgia;border:1px solid #6b513a;background:#231a12;padding:11px 16px;border-radius:6px;touch-action:manipulation;color:#eee8da}
+button:hover,button:focus-visible,[aria-pressed=true]{border-color:#ffcf7d;background:#3a2a19}
+button:disabled{cursor:default;opacity:.45}
+h1{font-weight:400;font-size:clamp(32px,8vw,50px);margin:3px auto 12px;letter-spacing:.05em;color:#ffcf7d;text-shadow:0 0 22px #c8812066}
+p{line-height:1.5;color:#d8cdb8;margin:10px auto}
+#progress,h3,#storage,#tokens{font:11px monospace;text-transform:uppercase;letter-spacing:.13em;color:#c9b797}
+progress{width:70%;height:5px;accent-color:#ffb152}
+#stage{margin:10px auto;max-width:480px}
+#confidence{display:flex;justify-content:center;gap:6%;margin:12px auto;max-width:400px}
+#confidence button{flex:1;padding:14px 2px;border-radius:50%;aspect-ratio:1;font:bold 17px monospace}
+#confidence button[aria-pressed=true]{background:radial-gradient(ellipse,#b5712a,#231a12);border-color:#ffcf7d}
+#action{display:flex;gap:4%;margin:14px auto;max-width:400px}
+#action button{flex:1;padding:16px 4px;border-radius:10px;font-size:15px;letter-spacing:.05em}
+#bank{background:linear-gradient(#2a4a3e,#122019)}
+#riskBtn{background:linear-gradient(#5a2a2a,#2a1212)}
+.grid{display:none;grid-template-columns:repeat(4,1fr);gap:4%;margin:14px auto;max-width:420px}
+.grid.show{display:grid}
+.grid button{aspect-ratio:1;border-radius:14%;background:radial-gradient(ellipse,#3a2a19,#120d0a 70%);box-shadow:inset 0 0 0 5px #0d0906,inset 0 0 0 6px #6b513a;font:bold 18px monospace;color:#ffcf7d}
+.grid button.win{border-color:gold;box-shadow:0 0 32px #ffce6677}
+.grid button.miss{filter:grayscale(.6);opacity:.55}
+#feedback{font-size:19px;min-height:30px;color:#f3b26a}
+h3{border-top:1px solid #4a3a28;padding-top:17px}
+#acc,#shadowAcc{margin:10px auto;font-size:13px;text-align:left}
+#acc div,#shadowAcc div{display:flex;justify-content:space-between;border-bottom:1px dashed #4a3a28;padding:4px 2px}
+#histogram{display:flex;align-items:flex-end;gap:2px;height:130px;margin:14px auto;max-width:520px}
+#histogram .bar{flex:1;position:relative;display:flex;flex-direction:column;justify-content:flex-end}
+#histogram .observed{background:#ffb152;min-height:1px}
+#histogram .expected{position:absolute;left:0;right:0;border-top:2px dashed #7fe3ff}
+#haul,details{margin:20px auto;line-height:1.65}details p{text-align:left}
+@keyframes glint{0%,100%{filter:brightness(1)}50%{filter:brightness(1.6)}}
+.grid button.win{animation:glint .6s ease-in-out}
+@media(max-width:480px){#confidence button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

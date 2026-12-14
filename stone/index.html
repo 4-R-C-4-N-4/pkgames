@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Missing Stone · pkgames</title><link rel="stylesheet" href="stone.css">
+</head><body>
+<header><a href="../">‹ pkgames</a><a href="../vault/">The Vault ›</a></header>
+<main>
+<h1>Missing Stone</h1>
+<section id="play" inert>
+<p id="hint">Four urns hide one coveted artifact. A mark may hint before you choose, but the true urn is only drawn after you pick it.</p>
+<div id="condition"></div>
+<div id="progress">Vault 01 / 30</div><progress max="30" value="0"></progress>
+<div class="grid" role="group" aria-label="Pick an urn">
+<button data-i="0" aria-label="Urn 1, key 1"><span class="slotnum">1</span><span class="mark"></span></button>
+<button data-i="1" aria-label="Urn 2, key 2"><span class="slotnum">2</span><span class="mark"></span></button>
+<button data-i="2" aria-label="Urn 3, key 3"><span class="slotnum">3</span><span class="mark"></span></button>
+<button data-i="3" aria-label="Urn 4, key 4"><span class="slotnum">4</span><span class="mark"></span></button>
+</div>
+<div role="status" id="feedback">Tap or press 1-4</div>
+</section>
+<section hidden id="result"><h2></h2><p id="stats"></p>
+<div id="acc"></div>
+<div id="haul"></div><button id="again">New run</button></section>
+<h3>Artifact cabinet · all runs</h3><div id="cabinet"></div>
+<p id="storage">Saved in this browser only</p>
+<button id="export" disabled>Export history · JSON</button>
+<details><summary>Rules &amp; odds</summary>
+<p>Each of 30 vaults shows four urns. Before you pick, one of three conditions is in effect: a mark says "Coveted" on one urn, a mark says "Ordinary" on one urn, or there is no mark at all (hidden). The 30 vaults split evenly, 10 of each, in random order.</p>
+<p>After you pick, your browser draws the real urn (25% each) with Web Crypto, independent of any mark and of your pick. A hit earns an artifact; a miss earns nothing. Because the draw is independent of the mark, accuracy should land near 25% in every condition — the end screen compares them.</p>
+<p>Artifact odds per hit: Shard 50%, Locket 25%, Idol 15%, Crown 7%, Relic 2.5%, Heartstone 0.5%.</p>
+<p>No money or public verification. A streak in one condition doesn't mean the marks carry real information — check the odds on the end screen.</p></details>
+</main><script type="module" src="app.js"></script></body></html>
