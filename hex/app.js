@@ -9,7 +9,8 @@ const cells = Array.from({ length: SIZE * SIZE }, (_, i) => {
   b.type = "button";
   b.className = "cellbtn hexcell";
   const r = Math.floor(i / SIZE);
-  b.style.marginLeft = `${r * 16}px`;
+  b.style.gridColumn = `${2 * (i % SIZE) + r + 1} / span 2`;
+  b.style.gridRow = String(r + 1);
   b.dataset.move = String(i);
   b.addEventListener("click", () => api.choose(String(i)));
   boardEl.appendChild(b);
@@ -19,6 +20,7 @@ const cells = Array.from({ length: SIZE * SIZE }, (_, i) => {
 function drawBoard(pos, { hits, want, yourTurn, quick }) {
   cells.forEach((b, i) => {
     const c = pos[i];
+    b.setAttribute("aria-label", `Row ${Math.floor(i / SIZE) + 1}, column ${i % SIZE + 1}: ${c === "." ? "empty" : c}`);
     b.textContent = c === "." ? "" : c;
     b.className = "cellbtn hexcell" + (c === "X" ? " X" : c === "O" ? " O" : "") + (hits.includes(String(i)) ? " hit" : "");
     const ok = game.isMove(pos, String(i));

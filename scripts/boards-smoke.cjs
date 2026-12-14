@@ -12,11 +12,12 @@ const assert=require('node:assert/strict');
 const GAMES=['nim','connect4','mancala','hex','reversi'];
 
 async function quickPlayThrough(page, maxClicks=400){
+  await page.clock.install();
   await page.click('#btn-quick');
   for(let i=0;i<maxClicks;i++){
     if(await page.locator('#results').isVisible()) return true;
     const btn = page.locator('.cellbtn:not([disabled])').first();
-    if(await btn.count()===0){ await page.waitForTimeout(30); continue; }
+    if(await btn.count()===0){ await page.clock.fastForward(900); continue; }
     await btn.click({ timeout: 1000 }).catch(()=>{});
     await page.waitForTimeout(5);
   }

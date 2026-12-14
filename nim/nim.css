@@ -1,20 +1,7 @@
 @import url("../ui/board-common.css");
-.board-area { flex-direction: column; }
-#board {
-  min-height: 90px;
-  width: min(90vw, 480px);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-content: center;
-  justify-content: center;
-}
-.stone {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 8px rgba(201,179,126,.4);
-}
-.take-row { display: flex; gap: 10px; justify-content: center; }
-.cellbtn.take { width: 92px; height: 48px; font-size: .9rem; }
+:root { --you:#ffd485; --accent:#96f3dc; }
+#board { display:grid; grid-template-columns:repeat(7,1fr); gap:10px; width:min(94%,350px); min-height:96px; align-content:center; }
+.stone { aspect-ratio:1; border-radius:50%; background:var(--you); box-shadow:inset 0 -4px #bf7639; }
+.take-row { display:flex; gap:10px; width:min(100%,360px); }
+.cellbtn.take { flex:1; height:48px; font-size:1rem; color:var(--accent); border-color:#487674; }
+.take.want { color:var(--bg); background:var(--accent); }

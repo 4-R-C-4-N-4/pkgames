@@ -2,6 +2,8 @@
 
 Separate Vault and Puppy Rescue pages, exports and histories. Conviction now previews payouts and labels the player’s result. Local checks: 79 Node tests plus hub, vault and loot browser checks passed.
 
+Puppy Rescue uses two covered food bowls. Board games have distinct player palettes and a side key, and each turn now shows your move first, then each rival reply separately (0.8 s apart, inputs locked). Checks: `scripts/turns-smoke.cjs`, `scripts/board-layout-smoke.cjs` (320–1280 px, played positions), boards, beacon and hub smokes.
+
 ## Previous release
  Eleven-game arcade · integration checks
 

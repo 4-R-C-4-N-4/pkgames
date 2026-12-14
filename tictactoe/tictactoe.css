@@ -1,4 +1,4 @@
-/* tic-tac-toe board */
+:root { --you:#93caff; --them:#ff9db0; }
 .board-area {
   flex: 1;
   display: grid;
@@ -22,21 +22,21 @@
   display: grid;
   place-items: center;
 }
-.sq:nth-child(-n+6) { border-bottom: 1px solid var(--line); }
-.sq:not(:nth-child(3n)) { border-right: 1px solid var(--line); }
+.sq:nth-child(-n+6) { border-bottom: 2px solid #526984; }
+.sq:not(:nth-child(3n)) { border-right: 2px solid #526984; }
 .sq:hover:not(:disabled) { background: rgba(201,179,126,.05); }
 .sq:disabled { opacity: 1; cursor: default; }
 .sq:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 .sq svg { width: 62%; height: 62%; }
-.sq .x { stroke: var(--text); }
-.sq .o { stroke: var(--muted); }
+.sq .x { stroke: var(--you); }
+.sq .o { stroke: var(--them); }
 
 /* the square you push for */
 .sq.want::before {
   content: "";
   position: absolute;
   inset: 12%;
-  border: 1.5px dashed var(--accent);
+  border: 3px dashed var(--accent);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -65,15 +65,15 @@
   height: 46px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--line);
+  border: 2px solid #526984;
   border-radius: 4px;
   font-family: var(--mono);
   font-size: .7rem;
   line-height: 1;
 }
 .mini span { display: grid; place-items: center; }
-.mini .X { color: var(--text); }
-.mini .O { color: var(--muted); }
+.mini .X { color: var(--you); }
+.mini .O { color: var(--them); }
 .mini .H { color: var(--accent); }
 
 @media (prefers-reduced-motion: reduce) {

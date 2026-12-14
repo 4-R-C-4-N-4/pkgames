@@ -19,7 +19,7 @@ const yourPits = Array.from({ length: 6 }, (_, i) => {
 });
 function make(cls) { const d = document.createElement("div"); d.className = cls; return d; }
 
-const top = document.createElement("div"); top.className = "row top";
+const top = document.createElement("div"); top.className = "row upper";
 oppPits.slice().reverse().forEach((p) => top.appendChild(p));
 const bottom = document.createElement("div"); bottom.className = "row bottom";
 yourPits.forEach((p) => bottom.appendChild(p));
@@ -35,6 +35,7 @@ function drawBoard(pos, { want, yourTurn, quick }) {
   yourStoreEl.textContent = pits[6];
   yourPits.forEach((b, i) => {
     b.textContent = pits[i];
+    b.setAttribute("aria-label", `Pit ${i + 1}: ${pits[i]} seeds`);
     const ok = game.isMove(pos, String(i));
     b.disabled = !yourTurn || !ok;
     b.classList.toggle("want", !quick && want === String(i));
@@ -51,7 +52,8 @@ const api = mountBoardApp({
   game,
   runGames: 5,
   logPrefix: "pkgames-mancala",
-  describeMove: (m) => `pit ${Number(m) + 1}`,
+  describeMove: (m) => `bottom pit ${Number(m) + 1}`,
+  describeReply: (m) => `top pit ${6 - Number(m)} from the left`,
   movesLabel: (k) => `${k} playable pit${k === 1 ? "" : "s"}`,
   drawBoard,
 });

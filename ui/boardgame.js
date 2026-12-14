@@ -15,7 +15,7 @@
 //     calls the beacon — it plays instantly with a locally-seeded RNG.
 import { drandSource, createRun, verifyLog, hasCrypto, oneIn, fmtP } from "../core/index.js";
 import {
-  $, wait, fmtRound, short, pad, C_TAG, C_DIM,
+  $, fmtRound, short, pad, C_TAG, C_DIM,
   setupModes, createRecord, showVerify, setupLogCheck, downloadLog,
 } from "./shared.js";
 
@@ -50,7 +50,7 @@ export function mountBoardApp(cfg) {
     if (quick) {
       lock.hidden = true;
       $("push-name").textContent = game.turn(run.position) === "you"
-        ? "Quick play: tap a move, it plays instantly."
+        ? "Your turn. Tap the move you want."
         : "Quick play: the opponent is moving…";
       $("push-odds").textContent = "offline · no beacon, no seal";
       return;
@@ -90,19 +90,50 @@ export function mountBoardApp(cfg) {
     render();
   }
 
-  // ---------- quick local play: instant, offline, its own RNG ----------
-  function quickPlay(move) {
+  // The engine has already settled the turn. Replay the recorded moves on
+  // a display-only position, without drawing again or modifying the log.
+  // Reading time is independent of animation / reduced-motion preferences.
+  const beat = () => new Promise(resolve => setTimeout(resolve, 800));
+  async function showMoves(t, before) {
+    let pos = game.play(before, t.played);
+    const show = () => drawBoard(pos, { hits: hitsInGame(t.g), want: null, yourTurn: false, quick });
+    const player = `You: ${describeMove(t.played)}`;
+    $("verdict").textContent = `${player} · ${t.hit ? `hit ✓ · ${t.bits.toFixed(2)} bits` : `wanted ${describeMove(t.intent)}`}`;
+    $("push-name").textContent = "Your move";
+    $("push-odds").textContent = "";
+    $("status").textContent = t.replies.length ? "Rival to move…" : t.result ? "" : "You go again.";
+    show();
+    for (const [i, m] of t.replies.entries()) {
+      await beat();
+      pos = game.play(pos, m);
+      const reply = cfg.describeReply ? cfg.describeReply(m) : describeMove(m);
+      line("dim", `     opponent → ${reply}`);
+      show();
+      $("push-name").textContent = "Rival’s move";
+      const next = i + 1 < t.replies.length ? "Rival goes again…" : t.result ? "" : "Your turn.";
+      $("status").textContent = `Rival: ${reply}. ${next}`;
+    }
+  }
+
+  async function quickPlay(move) {
     if (busy || between || !run || run.complete()) return;
     if (!game.isMove(run.position, move)) return;
-    run.quickPlay(move);
+    setBusy(true);
+    const before = run.position;
+    const t = run.quickPlay(move);
     want = null;
     updateTally();
-    if (!game.turn(run.position)) {
-      if (run.complete()) { render(); finish(); return; }
+    await showMoves(t, before);
+    if (t.result) {
+      $("status").textContent += " " + { win: "You win.", draw: "A draw.", loss: "Rival wins." }[t.result];
+      await beat();
+      if (run.complete()) { setBusy(false); return finish(); }
       run.quickNextGame();
+      $("verdict").textContent = "";
+      $("status").textContent = `Game ${run.g}. Your turn.`;
       updateTally();
     }
-    render();
+    setBusy(false);
   }
 
   const setMode = setupModes();
@@ -142,7 +173,7 @@ export function mountBoardApp(cfg) {
     }
     line("dim", `  game 1`);
     $("verdict").textContent = "";
-    $("status").textContent = quick ? "Quick play: tap a move, it plays instantly." : "Tap the move you want; the beacon decides it.";
+    $("status").textContent = quick ? "Your turn. Tap the move you want." : "Tap the move you want; the beacon decides it.";
     $("seal-line").textContent = "";
     console.log(`%c⟡ pkgames%c  new run ${run.id}`, C_TAG, C_DIM);
     updateTally();
@@ -210,16 +241,9 @@ export function mountBoardApp(cfg) {
     line("out" + (t.hit ? " hit" : ""), `⟶ ${describeMove(t.played)} · you pushed ${describeMove(t.intent)} · ${t.hit ? `hit, ${t.bits.toFixed(2)} bits` : `miss (1 in ${t.k})`}`);
     console.log(`%c⟡ pkgames%c  turn ${pad(t.n)} · round ${fmtRound(t.round)} → index ${t.index} of ${t.k} → ${t.played} · ${t.hit ? "hit" : "miss"}`, C_TAG, C_DIM);
     want = null;
-    $("verdict").textContent = t.hit ? `hit ✓ · ${t.bits.toFixed(2)} bits` : `miss · played ${describeMove(t.played)}`;
-    $("status").textContent = t.hit ? `${describeMove(t.played)}. Right where you pushed.` : `${describeMove(t.played)}. You pushed for ${describeMove(t.intent)}.`;
     $("seal-line").textContent = `round ${fmtRound(t.round)} · ${short(t.beacon.randomness)} · signature ✓`;
     updateTally();
-    render();
-    for (const m of t.replies) {
-      await wait(600);
-      line("dim", `     opponent → ${describeMove(m)}`);
-      render();
-    }
+    await showMoves(t, t.position);
     if (t.result) {
       const word = { win: "You win.", draw: "A draw.", loss: "The opponent wins." }[t.result];
       const p = START_ODDS ? START_ODDS[t.result] : null;

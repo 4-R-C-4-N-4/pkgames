@@ -1,11 +1,18 @@
 @import url("../ui/board-common.css");
-.board-area { padding: 14px 0; max-width: 100%; overflow-x: auto; }
-#board { width: 380px; max-width: none; display: grid; grid-template-columns: repeat(7, 40px); gap: 4px; row-gap: 4px; margin: 0 auto; }
-.hexcell {
-  width: 40px;
-  aspect-ratio: 1;
-  clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-  font-size: 0;
+/* Two tracks per tile allow half-step offsets between adjacent rows. */
+#board {
+  width:min(100%, 520px, 72dvh); aspect-ratio:10/6.4;
+  display:grid; grid-template-columns:repeat(20,1fr); grid-template-rows:repeat(7,1fr);
 }
-.hexcell.X { background: color-mix(in srgb, var(--text) 25%, var(--panel)); }
-.hexcell.O { background: color-mix(in srgb, var(--muted) 35%, var(--panel)); }
+.hexcell {
+  place-self:center; width:94%; height:118%; background:#35465c;
+  clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);
+  border:0; border-radius:0; font:bold clamp(15px,4vw,22px) var(--mono);
+}
+.hexcell.X { background:var(--you); color:var(--bg); }
+.hexcell.O { background:var(--them); color:var(--bg); }
+.hexcell:enabled:hover { background:#56758c; }
+.hexcell.want, .hexcell:focus-visible { background:var(--accent); }
+.hexcell.want::after { content:'+'; color:var(--bg); }
+.hexcell.hit { text-decoration:underline; }
+.board-area { gap:24px; padding:20px 0; }
