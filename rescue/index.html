@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Puppy Rescue · pkgames</title><link rel="stylesheet" href="rescue.css">
+</head><body>
+<header><a href="../">‹ pkgames</a><button id="sound">Sound off</button></header>
+<main>
+<h1>Puppy Rescue</h1>
+<section id="play" inert>
+<div id="rescue" hidden>
+  <div id="mission"></div>
+  <svg viewBox="0 0 420 198" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#323779"/><stop offset="1" stop-color="#75d8ff"/></linearGradient>
+      <pattern id="drops" width="42" height="46" patternUnits="userSpaceOnUse"><path d="M10 2l-6 14M36 23l-5 12" stroke="#bbf4ff" stroke-width="2" opacity=".58"/></pattern>
+      <g id="eye"><ellipse rx="13" ry="16" fill="#fff"/><ellipse rx="11" ry="14" fill="#281c39"/><circle cx="-4" cy="-6" r="5" fill="white"/><circle cx="4" cy="6" r="2" fill="#bba9ed"/></g>
+    </defs>
+    <rect width="420" height="198" fill="url(#sky)"/>
+    <rect id="dawn" width="420" height="198" fill="#ffd66c"/>
+    <circle cx="338" cy="44" r="29" fill="#fff6b2"/>
+    <path d="M0 95L48 46 106 117 152 66 278 130 378 65 420 104V198H0" fill="#41568d"/>
+    <path d="M0 113Q75 70 200 137T420 100V198H0" fill="#244763"/>
+    <ellipse cx="210" cy="197" rx="275" ry="51" fill="#378782"/>
+    <ellipse cx="210" cy="177" rx="117" ry="12" fill="#154560"/>
+    <rect id="rain" x="-50" y="-50" width="540" height="270" fill="url(#drops)"/>
+    <g stroke="#342037" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="var(--fur)">
+      <path id="tail" d="M240 145Q269 144 274 109C313 127 279 168 242 166Z"/>
+      <rect x="166" y="93" width="88" height="81" rx="40"/>
+      <path d="M176 116Q210 137 244 116" fill="none" stroke="#f04766" stroke-width="13"/>
+      <g id="head">
+        <path d="M154 79Q147 21 209 24Q268 20 266 80C275 143 144 144 154 79Z"/>
+        <path d="M180 31C137 3 102 125 148 100Z M240 31C283 3 318 125 272 100Z" fill="var(--ear)"/>
+        <g stroke="none"><path d="M200 26Q211 24 220 26L216 55Q217 80 235 87C259 122 161 132 184 87Q206 75 200 26" fill="#fff0cd"/>
+          <g id="eyes"><use href="#eye" x="184" y="73"/><use href="#eye" x="236" y="73"/></g>
+          <path d="M198 89Q210 82 222 89Q210 107 198 89" fill="#321f37"/>
+        </g>
+        <path d="M173 52l13 -6M234 46l13 6M201 108Q210 102 219 108" fill="none"/>
+        <path id="tongue" d="M198 102Q210 109 222 102Q220 132 210 127Q199 128 198 102" fill="#ff7990"/>
+      </g>
+      <g fill="#fff0cd"><ellipse cx="166" cy="163" rx="20" ry="14"/><ellipse cx="254" cy="163" rx="20" ry="14"/></g>
+      <path d="M173 155H247L256 182H164Z" fill="#fa515c"/>
+      <ellipse cx="210" cy="155" rx="37" ry="7" fill="#652838"/>
+      <g id="food" stroke-width="2" fill="#ffb544"><circle cx="186" cy="153" r="8"/><circle cx="202" cy="152" r="8"/><circle cx="218" cy="152" r="8"/><circle cx="234" cy="153" r="8"/><circle cx="210" cy="141" r="8"/></g>
+    </g>
+    <text id="treat" x="192" y="143" font-size="33">🍗</text>
+    <text id="mood" x="290" y="111" font-size="38"></text>
+  </svg>
+  <div id="ration"></div>
+</div>
+<p id="hint">Find 5 meals in 10 picks for each pup.</p>
+<div id="progress">Pick 01 / 40</div><progress max="40" value="0"></progress>
+<div class="doors">
+<button id="left" aria-label="Left chest, A"><i></i>A · Left</button>
+<button id="right" aria-label="Right chest, D"><i></i>D · Right</button>
+</div>
+<div role="status" id="feedback">Tap or press A / D</div>
+</section>
+<section hidden id="result"><h2></h2><p id="report"></p><p id="stats"></p><button id="again">New run</button></section>
+<p id="total"></p>
+<p id="storage">Saved in this browser only</p>
+<button id="export" disabled>Export history · JSON</button>
+<details><summary>Rules &amp; odds</summary>
+<p>Pick a supply chest with A or D. After your choice, your browser draws a side with equal odds. The glowing chest has food. Fill each bowl with five meals in ten picks to clear the storm. Extra hits count toward accuracy, not the next bowl.</p>
+<p>Leaving saves a partial record, not a resumable run. Export between runs.</p></details>
+</main><script type="module" src="app.js"></script></body></html>

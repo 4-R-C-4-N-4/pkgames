@@ -1,6 +1,6 @@
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const assert=require('node:assert/strict');
-const games='temple alchemy vault stone conviction nim connect4 mancala hex reversi tictactoe'.split(' ');
+const games='temple alchemy vault rescue stone conviction nim connect4 mancala hex reversi tictactoe'.split(' ');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME_BIN});
  try {

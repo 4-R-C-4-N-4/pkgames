@@ -6,9 +6,10 @@
 
 - **Monkey Temple** — 12 doors with a gold gate every fourth turn. Feed, predict and influence frames share the same scoring and timing. Export the route before starting over.
 - **Alchemy: The Crucible** — five-second holds (50 samples) for gold, lead or observation. Interrupted holds retain their samples. Replay does not count as a fresh block.
-- **The Vault** — Puppy Rescue in arcade, separate immediate/delayed timing pilot. Neither uses the two new treasure games’ mechanics.
+- **The Vault** — Collect gems in 40 chambers, with an optional immediate/delayed timing pilot.
+- **Puppy Rescue** — Feed four pups. Keep rescue history and exports separate, including earlier runs tagged `rescue-1`.
 - **Missing Stone** — choose a coveted artifact. Play 30 picks across equal coveted, other and hidden conditions. Complete the six-piece cabinet over multiple runs.
-- **Conviction & Shadow** — 15 decisions, 20 tokens. Compare risk accuracy separately from loot. A matched shadow mirrors the strategy; simulations and exact expected counts use the number of risks taken.
+- **Conviction & Shadow** — 15 decisions, 20 tokens. Preview both payouts before spending tokens. Show the running score and compare risk accuracy separately from loot. A matched shadow mirrors the strategy; simulations and exact expected counts use the number of risks taken.
 
 ## Boards
 

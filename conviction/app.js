@@ -21,23 +21,28 @@ try {
 let run=start(), locked=false, ready=performance.now(), saved=false, confidence=null, inGrid=false;
 
 function setConfidence(c){
-  if(locked)return;
+  if(locked || inGrid || $('play').hidden)return;
   const max=allowedMax(run);
   if(c>max)return;
   confidence=c;
   confBtns.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.c)===c));
   $('bank').disabled=false;
   $('riskBtn').disabled=false;
-  $('feedback').textContent=`Confidence ${c} staked · choose Bank or Risk`;
+  $('prize').textContent=`+${2*c}`;
+  $('feedback').textContent=`Both spend ${c} token${c===1?'':'s'}. `+(c>1?'Bank still pays just 1.':'Choose Bank or Risk.');
 }
 function refreshTokens(){
   const left=remaining(run);
   const max=allowedMax(run);
+  $('score').textContent=treasure(run);
   $('tokens').textContent=`Tokens left: ${left} · Max allowed this turn: ${max}`;
   confBtns.forEach(b=>b.disabled = locked || Number(b.dataset.c)>max);
 }
 function resetAction(){
   confidence=null;inGrid=false;
+  $('back').hidden=true;
+  $('guide').textContent='More tokens raise the prize, not your odds.';
+  $('prize').textContent='+2 to +8';
   confBtns.forEach(b=>b.setAttribute('aria-pressed','false'));
   $('bank').disabled=true;$('riskBtn').disabled=true;
   document.querySelector('.grid').classList.remove('show');
@@ -51,37 +56,50 @@ function record(t){
   document.querySelector('progress').value=count;
   refreshTokens();
   if(count===TURNS)return finish();
+  locked=false;
   resetAction();
   $('progress').textContent=`Turn ${String(count+1).padStart(2,'0')} / ${TURNS}`;
-  locked=false;ready=performance.now();
+  ready=performance.now();
 }
 function doBank(){
-  if(locked || !confidence || $('play').hidden)return;
+  if(locked || inGrid || !confidence || $('play').hidden)return;
   locked=true;
   const ms=Math.round(performance.now()-ready);
   const t=bank(run,confidence,ms);
-  $('feedback').textContent=`Banked ${confidence} confidence · +${t.reward} treasure, no draw`;
+  $('feedback').textContent=`Banked +${t.reward} treasure · spent ${confidence} token${confidence===1?'':'s'}`;
   setTimeout(()=>record(t),650);
 }
 function doRisk(){
-  if(locked || !confidence || $('play').hidden)return;
+  if(locked || inGrid || !confidence || $('play').hidden)return;
   inGrid=true;
+  confBtns.forEach(b=>b.disabled=true);
+  $('riskBtn').disabled=$('bank').disabled=true;
+  $('back').hidden=false;
+  $('guide').textContent=`3 · Pick one chest for a chance at +${confidence*2}`;
   document.querySelector('.grid').classList.add('show');
-  $('feedback').textContent='Pick a chest';
+  $('feedback').textContent='One winner. Three empty chests.';
+  chestBtns[0].focus();
 }
+function goBack(){
+  if(locked || !inGrid)return;
+  const stake=confidence;
+  resetAction();setConfidence(stake);
+  $('riskBtn').focus();
+}
+$('back').onclick=goBack;
 function pickChest(i){
   if(locked || !inGrid)return;
   locked=true;
   const ms=Math.round(performance.now()-ready);
   const t=risk(run,confidence,i,ms);
   const outcome=t.hit?`Hit! +${t.reward} treasure`:'Missed · no treasure';
-  $('feedback').textContent=`Picked chest ${i+1} · Real chest ${t.location+1} · ${outcome}`;
+  $('feedback').textContent=`Picked chest ${i+1} · Winner ${t.location+1} · ${outcome}`;
   chestBtns[t.location].classList.add('win');
   if(!t.hit)chestBtns[i].classList.add('miss');
   chestBtns.forEach(b=>b.disabled=true);
   setTimeout(()=>record(t),800);
 }
-function drawHistogram(risks){
+function drawHistogram(risks,hits){
   if(risks===0){
     $('histogram').replaceChildren();
     $('shadowNote').textContent='No risk turns this run — every stake was banked, so there is no hit-count distribution to compare.';
@@ -93,7 +111,8 @@ function drawHistogram(risks){
   const max=Math.max(...h,...exact,1);
   $('histogram').replaceChildren(...h.map((v,i)=>{
     const bar=document.createElement('div');
-    bar.className='bar';
+    bar.className=i===hits?'bar mine':'bar';
+    bar.dataset.hits=i;
     bar.style.height='100%';
     bar.title=`${i} hits: ${v} shadow runs, ${exact[i].toFixed(1)} expected`;
     const obs=document.createElement('div');
@@ -105,7 +124,7 @@ function drawHistogram(risks){
     bar.append(obs,exp);
     return bar;
   }));
-  $('shadowNote').textContent=`Bars: 500 simulated shadow runs by hit count (0-${risks}), conditioned on this run's ${risks} risk turns. Dashed line: exact chance from independent 25% trials (tailAtLeast).`;
+  $('shadowNote').textContent=`${h[hits]} of 500 simulations got exactly ${hits} hits in ${risks} tries. Your hit count is highlighted. Taller bars mean more runs. Blue marks show the expected counts at 25% odds.`;
 }
 function finish(){
   const risks=run.turns.filter(t=>t.action==='risk');
@@ -115,20 +134,20 @@ function finish(){
   $('result').hidden=false;
   document.querySelector('h2').textContent=`${treasure(run)} treasure · ${n}/${risks.length} risk hits`;
   $('stats').textContent=risks.length
-    ? `Chance averages ${(risks.length/SLOTS).toFixed(1)} hits over ${risks.length} risk turns. The probability of ${n} or more by chance alone is ${Number(pct.toPrecision(4))}%.`
+    ? `Chance averages ${(risks.length/SLOTS).toFixed(1)} hits over ${risks.length} risk turns. For a fixed number of independent picks, the chance of at least ${n} hits is ${Number(pct.toPrecision(4))}%.`
     : 'No risk turns this run — every stake was banked.';
   const acc=accuracyByConfidence(run);
   $('acc').replaceChildren(...Array.from({length:MAX_CONFIDENCE},(_,i)=>i+1).map(c=>{
     const row=document.createElement('div');
     const a=acc[c];
     const p=a.turns?Math.round(1000*a.hits/a.turns)/10:0;
-    row.innerHTML=`<span>Confidence ${c}</span><span>${a.hits}/${a.turns} · ${p}%</span>`;
+    row.innerHTML=`<span>Confidence ${c}</span><span>${a.turns?`${a.hits}/${a.turns} · ${p}%`:"No picks"}</span>`;
     return row;
   }));
   $('haul').textContent=`Banked ${run.turns.filter(t=>t.action==='bank').length} turns · Risked ${risks.length} turns`;
   const shadow=matchedShadow(run);
-  $('shadowRun').textContent=`Matching shadow (same bank/risk/stakes, fresh independent picks): ${shadow.treasure} treasure · ${shadow.hits}/${shadow.risks} risk hits`;
-  drawHistogram(risks.length);
+  $('shadowRun').textContent=`Your shadow used the same stakes and actions with fresh random picks and draws: ${shadow.treasure} treasure · ${shadow.hits}/${shadow.risks} risk hits`;
+  drawHistogram(risks.length,n);
   $('export').disabled=false;
   $('again').focus();
 }
@@ -144,6 +163,7 @@ window.addEventListener('keydown',e=>{
     else setConfidence(Number(key));
     return;
   }
+  if(key==='escape')goBack();
   if(key==='b')doBank();
   if(key==='r')doRisk();
 });
@@ -152,7 +172,7 @@ $('again').onclick=()=>{
   $('play').hidden=false;$('result').hidden=true;
   $('progress').textContent=`Turn 01 / ${TURNS}`;
   document.querySelector('progress').value=0;
-  $('feedback').textContent='Choose a confidence level, then Bank or Risk';
+  $('feedback').textContent='Choose tokens, then Bank or Risk';
   resetAction();
   ready=performance.now();
 };

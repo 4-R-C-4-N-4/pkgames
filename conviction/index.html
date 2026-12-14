@@ -1,46 +1,51 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Conviction &amp; Shadow · pkgames</title><link rel="stylesheet" href="conviction.css">
+<title>Conviction &amp; Shadow · pkgames</title><link rel="stylesheet" href="conviction.css?v=2">
 </head><body>
 <header><a href="../">‹ pkgames</a><a href="../vault/">The Vault ›</a></header>
 <main>
 <h1>Conviction &amp; Shadow</h1>
 <section id="play" inert>
-<p id="hint">15 turns, 20 confidence tokens. Stake confidence before you act — win or lose, it's spent. Then bank a safe treasure or risk a pick on four chests.</p>
-<div id="tokens">Tokens left: 20 · Max allowed this turn: 4</div>
-<div id="progress">Turn 01 / 15</div><progress max="15" value="0"></progress>
+<p id="hint">Collect as much treasure as you can in 15 turns. Can you beat a shadow that copies your strategy but picks at random?</p>
+<div id="ledger"><span id="progress">Turn 01 / 15</span><span>Treasure <b id="score">0</b></span></div>
+<progress max="15" value="0" aria-label="Turns played"></progress>
 <div id="stage">
+<strong>1 · How many tokens will you spend?</strong>
+<div id="tokens"></div>
 <div id="confidence" role="group" aria-label="Stake confidence, keys 1-4">
 <button data-c="1" aria-label="Confidence 1">1</button>
 <button data-c="2" aria-label="Confidence 2">2</button>
 <button data-c="3" aria-label="Confidence 3">3</button>
 <button data-c="4" aria-label="Confidence 4">4</button>
 </div>
+<strong>2 · Take the sure thing or try your luck</strong>
 <div id="action">
-<button id="bank" disabled>Bank · B</button>
-<button id="riskBtn" disabled>Risk · R</button>
+<button id="bank" disabled>Bank <b>+1</b><small>Guaranteed</small></button>
+<button id="riskBtn" disabled>Risk <b id="prize">+2 to +8</b><small>1 in 4 · otherwise 0</small></button>
 </div>
+<div id="guide">More tokens raise the prize, not your odds.</div>
 <div class="grid" role="group" aria-label="Pick a chest">
 <button data-i="0">1</button><button data-i="1">2</button><button data-i="2">3</button><button data-i="3">4</button>
 </div>
+<button id="back" hidden>← Change my choice</button>
 </div>
-<div role="status" id="feedback">Choose a confidence level, then Bank or Risk</div>
+<div role="status" id="feedback">Try 3 tokens to see both payouts. No tokens spent yet.</div>
 </section>
 <section hidden id="result"><h2></h2><p id="stats"></p>
 <h3>Your accuracy by confidence (risk turns)</h3><div id="acc"></div>
 <div id="haul"></div>
 <p id="shadowRun"></p>
-<h3>Shadow player · 500 simulated runs</h3>
+<h3>How often did chance match your hits?</h3>
 <div id="histogram"></div>
 <p id="shadowNote"></p>
 <button id="again">New run</button></section>
 <p id="storage">Saved in this browser only</p>
 <button id="export" disabled>Export history · JSON</button>
 <details><summary>Rules &amp; odds</summary>
-<p>15 turns, a shared pool of 20 confidence tokens. Each turn you first stake confidence — spent whether you win or lose — then either bank (a guaranteed 1 treasure, no draw) or risk a chest pick among four (25% chance each, drawn by your browser with Web Crypto only after you pick).</p>
-<p>The maximum you can stake on a turn always reserves at least 1 token for every turn still to come, so a high early stake can never leave the run short of tokens or force it to stop before all 15 turns are played. The end screen shows the allowed max alongside your tokens left; it shrinks automatically as the pool and remaining turns change.</p>
-<p>A risk hit pays confidence × 2 treasure; a miss pays nothing. Staking more confidence doesn't change your odds of hitting — the end screen compares your accuracy at each confidence level to check that.</p>
-<p>One matching shadow replays your exact bank/risk/stakes sequence with fresh, independent picks and draws — "the same plan, different luck" — alongside a pool of 500 purely-random shadow runs. Both comparisons are conditioned on however many risk turns you actually played, never a fixed count; a run with zero risk turns shows no distribution instead of a misleading one.</p>
+<p>20 tokens for 15 turns. Both actions spend the selected tokens. Bank always earns 1 treasure, so use just 1 token to bank. Risk pays twice the tokens on a hit and nothing on a miss. You never lose earlier treasure.</p>
+<p>Example: spend 3 tokens. Bank earns 1. Risk earns 6 if you hit, 0 otherwise. Your browser draws one winning chest with Web Crypto after you pick. Each chest has a 25% chance.</p>
+<p>We keep one token for each later turn. Unused tokens earn nothing. Keys: 1–4 for tokens, B to bank or R to risk, then 1–4 for a chest. Escape goes back before you pick.</p>
+<p>Your shadow spends the same tokens on the same actions with fresh random picks and draws. The chart compares hit counts, not treasure, using the same number of risks.</p>
 <p>No money or public verification. Confidence is a strategy choice, not a probability — don't read a hot streak as proof it works.</p></details>
-</main><script type="module" src="app.js"></script></body></html>
+</main><script type="module" src="app.js?v=2"></script></body></html>

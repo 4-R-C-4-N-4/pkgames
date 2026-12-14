@@ -1,0 +1,54 @@
+*{box-sizing:border-box}
+body{margin:auto;padding:12px;max-width:620px;min-height:100vh;text-align:center;color:#efe6d9;background:radial-gradient(ellipse at 50% 40%,#302046,transparent 63%),#0d0a15;font:16px Georgia,serif}
+header{display:flex;justify-content:space-between;align-items:center}
+a,button,summary{cursor:pointer;color:#ecd095;text-decoration:none}
+button{font:14px Georgia;border:1px solid #665071;background:#1e162b;padding:11px 16px;border-radius:6px;touch-action:manipulation}
+button:hover,button:focus-visible,[aria-pressed=true]{border-color:#ffdb94;background:#3d2a3e}
+button:disabled{cursor:default}#export:disabled{opacity:.45}
+.sigil,h1,#feedback{color:#f8d394;text-shadow:0 0 22px #ffc96566}
+h1{font-weight:400;font-size:clamp(40px,10vw,64px);margin:3px auto 15px;letter-spacing:.06em}
+p{line-height:1.5;color:#d2c9df;margin:12px auto}
+#progress,h3,#storage{font:11px monospace;text-transform:uppercase;letter-spacing:.13em;color:#c8b6dc}
+progress{width:70%;height:5px;accent-color:#eac288}
+.doors{display:flex;gap:4%;margin:14px auto;max-width:480px}
+.doors button{width:48%;padding:0 0 17px;border-radius:50% 50% 8px 8px;background:radial-gradient(ellipse,#51365f,#150f24 69%);box-shadow:inset 0 0 0 5px #16101d,inset 0 0 0 6px #5e4664;letter-spacing:.12em}
+i{display:block;position:relative;margin:34% auto 15%;width:66%;aspect-ratio:1.55;border-radius:20% 20% 7% 7%;background:linear-gradient(90deg,transparent 10%,#eab765 10% 16%,transparent 16% 84%,#eab765 84% 90%,transparent 90%),linear-gradient(#ac563d,#49203b 40%,#ffd68a 41% 46%,#351728 47% 50%,#873b36 51%,#421e30);border:3px solid #d9a458;box-shadow:0 9px 14px #090416,inset 0 3px #ffdf9f;transition:transform .2s}
+i:after{content:'♦';position:absolute;left:38%;top:26%;width:24%;background:#f1c778;color:#41213b;border-radius:20%;font-size:clamp(17px,5vw,29px)}
+.doors .win{border-color:gold;box-shadow:0 0 32px #ffce6677}
+.win i{transform:translateY(-10%);filter:brightness(1.5)}.miss i{opacity:.4}
+#feedback{font-size:21px;min-height:30px}
+details{margin:20px auto;line-height:1.6}details p{text-align:left}
+body{background:radial-gradient(ellipse at top,#1b5061,#081627 72%);font-family:system-ui,sans-serif}
+h1{font:bold 30px system-ui;margin:0 auto 6px;color:#ffe8a0}
+#rescue{margin:10px auto 0;max-width:430px;border:3px solid #ffc759;border-radius:18px;overflow:hidden;background:#261b46;position:relative;box-shadow:0 5px 0 #88482b}
+#rescue svg{display:block;width:100%}
+#mission,#ration,#report{font:bold 17px system-ui;color:white;padding:6px}
+#mission{font-size:22px;text-transform:uppercase;background:#cb3454;text-shadow:0 2px #74162b}
+#ration{font-size:clamp(13px,3.9vw,16px);color:#ffdc7c}
+#rescue{--fur:#ffb744;--ear:#a84c29}
+#rescue[data-pup="1"]{--fur:#9990bd;--ear:#534267}
+#rescue[data-pup="2"]{--fur:#fff1de;--ear:#bd8856}
+#rescue[data-pup="3"]{--fur:#da7c4c;--ear:#632e2d}
+#rain{animation:rain .65s linear infinite}
+#dawn,#tongue,#treat{opacity:0}
+.safe #rain{display:none}.safe #mission{background:#127957;text-shadow:none}
+.safe #dawn,.safe #tongue,.yum #tongue{opacity:1}
+#tail{transform-origin:248px 151px;animation:wag .85s ease-in-out infinite alternate}
+.yum #tail,.safe #tail{animation-duration:.13s}
+#head{transform-origin:210px 110px;animation:tilt 2.2s ease-in-out infinite alternate}
+#eyes{transform-origin:210px 73px;animation:blink 3s infinite}
+.yum #treat{animation:snack .55s ease-out}
+.yum #head{animation:bounce .54s ease-in-out}
+.oops #head{animation:shake .45s ease-in-out}
+#hint{margin:9px auto 3px}#feedback{font-size:clamp(15px,4vw,19px)}
+.doors{max-width:340px;margin:6px auto 10px}.doors button{padding-bottom:9px}
+i{width:58%;margin:20% auto 9%}
+.doors button:disabled:not(.win){filter:grayscale(.8);opacity:.55}
+@keyframes rain{to{transform:translate(-42px,46px)}}
+@keyframes wag{to{transform:rotate(32deg)}}
+@keyframes tilt{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.05)}}
+@keyframes snack{0%{transform:translate(var(--from),56px);opacity:1}65%{transform:translate(0,-47px);opacity:1}100%{opacity:0}}
+@keyframes bounce{50%{transform:translateY(-16px)}}
+@keyframes shake{25%,75%{transform:translate(-7px,6px)}50%{transform:translate(7px,6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

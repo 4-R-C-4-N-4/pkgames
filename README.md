@@ -2,19 +2,22 @@
 
 Pushing the draw. [Roadmap and build order](ROADMAP.md) · [Play on GitHub Pages](https://4-r-c-4-n-4.github.io/pkgames/)
 
-Eleven browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
+Twelve browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
 
 - [Monkey Temple](https://4-r-c-4-n-4.github.io/pkgames/temple/) — Guide Pip through twelve doors. Don’t miss the golden bananas.
 - [Alchemy](https://4-r-c-4-n-4.github.io/pkgames/alchemy/) — Hold the crucible steady. Try for gold, then reverse the pull.
-- [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/) — Feed four pups before the storm. Or try the timing pilot.
+- [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/) — Collect gems or try the timing pilot.
+- [Puppy Rescue](https://4-r-c-4-n-4.github.io/pkgames/rescue/) — Fill four bowls, five meals each.
 - [The Missing Stone](https://4-r-c-4-n-4.github.io/pkgames/stone/) — Name the jewel you want most and complete your cabinet.
-- [Conviction](https://4-r-c-4-n-4.github.io/pkgames/conviction/) — Bank the haul or risk it. Can you beat your shadow?
+- [Conviction](https://4-r-c-4-n-4.github.io/pkgames/conviction/) — Spend 1–4 tokens. Bank for +1 or pick one of four chests for twice your stake on a hit.
 - [Nim](https://4-r-c-4-n-4.github.io/pkgames/nim/) — Take one, two or three. Plan for the final piece.
 - [Four in a Row](https://4-r-c-4-n-4.github.io/pkgames/connect4/) — Drop a piece and link four before your opponent does.
 - [Mancala](https://4-r-c-4-n-4.github.io/pkgames/mancala/) — Sow seeds and fill your store. Watch for extra turns.
 - [Hex](https://4-r-c-4-n-4.github.io/pkgames/hex/) — Build a bridge between opposite edges.
 - [Reversi](https://4-r-c-4-n-4.github.io/pkgames/reversi/) — Trap a line, flip the discs and claim the corners.
 - [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/) — Push for three in a row across seven beacon boards.
+
+Puppy Rescue saves and exports its own history. Earlier arcade runs marked `scene: rescue-1` remain in place and are read by Rescue only; unmarked Vault arcade and pilot runs remain in The Vault. Unknown scenes are left untouched and excluded from both.
 
 ## [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/)
 

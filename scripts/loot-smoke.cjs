@@ -56,6 +56,17 @@ const assert=require('node:assert/strict');
  await p.goto(base+'conviction/');
  await p.waitForSelector('#confidence button[data-c="1"]');
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await p.click('[data-c="3"]');
+ assert.match(await p.innerText('#riskBtn'),/\+6/);
+ assert.match(await p.innerText('#bank'),/\+1/);
+ await p.click('#riskBtn');
+ assert(await p.isDisabled('#bank'));
+ assert(await p.isDisabled('[data-c="1"]'));
+ await p.keyboard.press('b');
+ await p.clock.fastForward(1000);
+ assert.match(await p.innerText('#progress'),/01/);
+ await p.click('#back');
+ assert.equal(await p.innerText('#score'),'0');
  let banked=0, risked=0;
  for(let turn=0;turn<15;turn++){
    const tokensLine = await p.innerText('#tokens');
@@ -81,10 +92,12 @@ const assert=require('node:assert/strict');
  assert(h2.includes(`/${risked} risk hits`),h2);
  const shadowLine=await p.innerText('#shadowRun');
  assert(shadowLine.includes(`/${risked} risk hits`),shadowLine); // matching shadow conditioned on the same risk count
+ assert.equal(await p.locator('.bar.mine').count(),1);
  const histBars=await p.locator('#histogram .bar').count();
  assert.equal(histBars,risked+1); // conditioned on actual risk count, not always 15
  const [convFile]=await Promise.all([p.waitForEvent('download'),p.click('#export')]);
  const convData=JSON.parse(require('node:fs').readFileSync(await convFile.path()));
+ assert.equal(Number(await p.textContent('#score')),convData[0].turns.reduce((s,t)=>s+t.reward,0));
  assert.equal(convData[0].turns.length,15);
  assert.equal(convData[0].turns.filter(t=>t.action==='bank').length,banked);
  assert.equal(convData[0].turns.filter(t=>t.action==='risk').length,risked);
