@@ -3,6 +3,7 @@
    adds only what's specific to its board shape. New file, not touching the
    existing tictactoe/style.css. */
 .board-area { flex: 1; display: grid; place-items: center; padding: 8px 0; gap: 10px; }
+@media (max-width: 440px) { header.top { flex-wrap:wrap; gap:8px; } }
 .board-area .quick-toggle { font-family: var(--mono); font-size: .7rem; }
 
 .cellbtn {

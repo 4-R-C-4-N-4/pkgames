@@ -1,10 +1,5 @@
-# Arcade release · main
+# Eleven-game arcade · integration checks
 
-Base 801a866 · 20 node tests passed. Implementation in separate local branches; no publication until integration checks.
+The nine additions are integrated with Puppy Rescue, the Vault timing pilot and tic-tac-toe. The original 20-test baseline grew to 79 passing Node tests. All 11 menu destinations passed browser navigation at 320, 360, 375 and 390 CSS pixels after narrowing Mancala and wrapping the board header.
 
-- Temple (main): test framing and post-choice fruit draws, animate the route, verify score/export and replay the journey from records. Parent owns hub and docs.
-- Alchemy (arc-lab): fixed-time sampling, block records, replay and interruptions.
-- Cabinet (arc-loot): Missing Stone and Conviction/Shadow as separate linked Vault games, preserving the original timing pilot and Puppy Rescue.
-- Boards (arc-boards): five rules modules, shared UI, public beacon and offline replay. Largest scope due to extra turns and passes.
-
-Contract: static paths temple/, alchemy/, stone/, conviction/, nim/, connect4/, mancala/, hex/, reversi/. Relative links; original art; each game links ../. No uploads. Each branch starts with failing Node cases, then a mobile Playwright script for a full game plus export. Run npm test and scripts/*-smoke.cjs with a /pkgames/ base URL, review integration and repeat on Pages. See ROADMAP.md for play goals.
+Local checks: full arcade flows, five Quick runs, signed first moves and offline log checks for the five new boards. Tic-tac-toe also passed a seven-board real-beacon run with log reimport. The header and board adjustments require a final combined pass. For current public deployment status use the GitHub Pages build for the exact revision, not a local result.

@@ -2,7 +2,19 @@
 
 Pushing the draw. [Roadmap and build order](ROADMAP.md) · [Play on GitHub Pages](https://4-r-c-4-n-4.github.io/pkgames/)
 
-Choose before a random draw and compare your hits with chance. Two different protocols, one static site.
+Eleven browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
+
+- [Monkey Temple](https://4-r-c-4-n-4.github.io/pkgames/temple/) — Guide Pip through twelve doors. Don’t miss the golden bananas.
+- [Alchemy](https://4-r-c-4-n-4.github.io/pkgames/alchemy/) — Hold the crucible steady. Try for gold, then reverse the pull.
+- [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/) — Feed four pups before the storm. Or try the timing pilot.
+- [The Missing Stone](https://4-r-c-4-n-4.github.io/pkgames/stone/) — Name the jewel you want most and complete your cabinet.
+- [Conviction](https://4-r-c-4-n-4.github.io/pkgames/conviction/) — Bank the haul or risk it. Can you beat your shadow?
+- [Nim](https://4-r-c-4-n-4.github.io/pkgames/nim/) — Take one, two or three. Plan for the final piece.
+- [Four in a Row](https://4-r-c-4-n-4.github.io/pkgames/connect4/) — Drop a piece and link four before your opponent does.
+- [Mancala](https://4-r-c-4-n-4.github.io/pkgames/mancala/) — Sow seeds and fill your store. Watch for extra turns.
+- [Hex](https://4-r-c-4-n-4.github.io/pkgames/hex/) — Build a bridge between opposite edges.
+- [Reversi](https://4-r-c-4-n-4.github.io/pkgames/reversi/) — Trap a line, flip the discs and claim the corners.
+- [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/) — Push for three in a row across seven beacon boards.
 
 ## [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/)
 
@@ -46,10 +58,9 @@ This board game uses the beacon protocol below, a sibling of [precog](https://gi
    check the signature, redo the draw and replay O's rule. The log check
    replays every game from the empty board.
 
-The browser's own randomness only makes the nonce and the run id. It never
-picks a move.
+In beacon mode the browser makes nonces and run IDs, not the moves. Quick play is unsealed and does not export a beacon log.
 
-## Scoring
+## Tic-tac-toe scoring
 
 - **Each move** is a hit or a miss. With k empty squares, a hit is 1 in k and
   scores log2(k) bits of surprise: about 3.17 bits for the first move, 1 bit
@@ -66,11 +77,11 @@ It's a static site with no build step and no dependencies.
 
 ```sh
 python3 -m http.server 8000
-# then open http://localhost:8000/tictactoe/
+# then open http://localhost:8000/
 ```
 
 Hashing needs a secure context, so use `localhost` or https rather than a
-plain http address on your network. The page needs to reach the drand relays
+plain http address on your network. Only beacon play needs to reach the drand relays
 (api.drand.sh, api2.drand.sh, api3.drand.sh, drand.cloudflare.com).
 
 Tests need Node 20 or later and nothing else:
@@ -78,6 +89,16 @@ Tests need Node 20 or later and nothing else:
 ```sh
 npm test
 ```
+
+Optional browser checks use Playwright with Chromium. Set PLAYWRIGHT_MODULE and CHROME_BIN if not installed in their usual locations. With the server above running:
+
+```sh
+for test in hub temple vault alchemy loot boards beacon tictactoe; do
+  node "scripts/$test-smoke.cjs" http://localhost:8000/ || exit 1
+done
+```
+
+`boards` plays five full Quick runs. `beacon` requires one real signed turn per new board and checks exported logs offline. `tictactoe` uses seven real beacon boards and takes several minutes. The arcade checks cover local play and exports. Statistical comparisons are exploratory: scores cannot establish that anyone influenced a draw.
 
 ## Layout
 
@@ -93,7 +114,7 @@ npm test
 - `index.html`: the landing page that lists the games.
 - `vendor/`: the BLS signature check. See `vendor/README.md`.
 
-A further game adds its own file in `games/` (the shape is described at the
+A further beacon board adds its own file in `games/` (the shape is described at the
 top of `core/game.js`), registers it in `games/index.js`, and brings its own
 page at `/pkgames/<id>/`.
 

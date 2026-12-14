@@ -14,7 +14,10 @@ const games='temple alchemy vault stone conviction nim connect4 mancala hex reve
   for(const id of games){
     await p.click(`main a[href="${id}/"]`);
     await p.waitForURL(base+id+'/');
-    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),id+' overflow');
+    for(const width of [320,360,375,390]){
+      await p.setViewportSize({width,height:775});
+      assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${id} overflow at ${width}`);
+    }
     assert(await p.locator('button').count(),id+' no controls');
     console.log(id,await p.title());
     await p.goto(base);

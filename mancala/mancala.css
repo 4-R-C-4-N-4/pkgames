@@ -1,6 +1,11 @@
 @import url("../ui/board-common.css");
-.board-area { flex-direction: column; }
-#board { width: min(96vw, 560px); display: flex; flex-direction: column; gap: 6px; }
+.board-area { grid-template-columns: minmax(0, 1fr); }
+#board .mid { display:grid; grid-template-columns: 1fr 6fr 1fr; gap:4px; }
+#board .row { display:grid; grid-template-columns:repeat(6,minmax(0,1fr));gap:3px; }
+#board .row.top { margin-inline:calc(12.5% + 3px); }
+#board .pit, #board .store { width:100%; min-width:0; }
+#board .pit { height:auto; aspect-ratio:1; }
+#board { width: min(100%, 460px); display: flex; flex-direction: column; gap: 6px; }
 .row { display: flex; gap: 6px; justify-content: center; }
 .mid { display: flex; align-items: stretch; gap: 8px; }
 .mid .bottom { flex: 1; }
