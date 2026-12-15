@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Take the Wheel · pkgames</title>
+<meta name="description" content="A night drive, a deer in the headlights, and one sealed beacon number. Only 000 of 1000 takes the wheel.">
+<link rel="stylesheet" href="wheel.css">
+</head><body>
+<header><a href="../">‹ pkgames</a><span id="topline">drand · 1 in 1000</span></header>
+<main>
+<h1>Take the Wheel</h1>
+<p id="intro">Night. Headlights. Trees going by. After at least seven seconds a deer steps into the road. The number that decides what happens is a public beacon round that hasn't been published yet. Only <b>000</b> takes the wheel.</p>
+
+<div id="stage">
+  <canvas id="scene" width="960" height="600" aria-label="Night drive seen from the driver's seat"></canvas>
+  <div id="hud" aria-hidden="true"><span id="hud-left"></span><span id="hud-right"></span></div>
+  <div id="number" aria-hidden="true"><span class="dg">·</span><span class="dg">·</span><span class="dg">·</span></div>
+  <div id="caption" aria-hidden="true"></div>
+</div>
+<p id="status" role="status" aria-live="polite">Ready. Press Drive when you are.</p>
+
+<div id="controls">
+  <button id="btn-drive" class="primary">Drive</button>
+  <button id="btn-practice">Practice drive<small>local number, not recorded</small></button>
+</div>
+
+<section id="result" hidden>
+  <h2 id="r-title"></h2>
+  <p id="r-detail"></p>
+  <p id="r-proof" class="mono"></p>
+</section>
+
+<section id="totals">
+  <h3>All your drives in this browser</h3>
+  <div id="t-cards"></div>
+  <div id="t-recent" aria-label="Recent numbers"></div>
+  <p id="t-stats" class="mono"></p>
+  <div id="actions">
+    <button id="btn-export" disabled>Export log · JSON</button>
+    <label class="filebtn">Check an exported log<input id="log-file" type="file" accept="application/json,.json"></label>
+    <p id="file-verify" class="verify" role="status"></p>
+    <button id="btn-reset" class="quiet">Clear my drives</button>
+  </div>
+</section>
+
+<details><summary>How it works</summary>
+<p>When you press Drive, the page picks the first drand quicknet round that will be published at least 9.5 seconds later and seals your intention to swerve against it: a SHA-256 hash of <code>wheel|night-N|swerve|round|time|nonce</code>. You drive for 7 to 10 seconds. The deer steps out 2.5 seconds before that round exists.</p>
+<p>When the round is published, the page checks drand's BLS signature and turns the round's randomness into a number from 000 to 999 with the same unbiased draw the board games use. 000 is a save, a 1 in 1000 chance. Anything else is a collision. Lower is closer, so every drive also shows how often chance gives a number that low.</p>
+<p>The log you export holds every seal, its opening and the signed round, so anyone can check offline that each drive was sealed before its round, that the round is genuine and that the number follows from it. Practice drives use your browser's own random numbers and are never recorded or exported.</p>
+<p>A save, or a run of low numbers, is what chance produces now and then. These are games, not a study, and a score can't tell influence from luck.</p>
+</details>
+</main>
+<script type="module" src="app.js"></script>
+</body></html>
