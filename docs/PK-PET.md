@@ -1,6 +1,6 @@
 # PK Pet
 
-Design draft · 15 December 2026 · proposed route `/pk-pet/`
+Design draft · 15 December 2026 · proposed route `/pk-pet/` · [Implementation spec and assignments](PK-PET-SPEC.md)
 
 Hatch a strange little creature and see how far you can raise it before it moves on. Your hits give it the energy to evolve. The things you do together shape what it becomes. The long-term goal is to discover what lies beyond its adult form.
 
