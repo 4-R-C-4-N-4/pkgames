@@ -49,21 +49,24 @@ test("the round must still be ahead of the network's latest", () => {
   assert.equal(W.roundStillAhead(plan, undefined), false);
 });
 
-test("the number is the unbiased draw over 1000; only 000 is a save", async () => {
+test("the number is the unbiased draw over 144; only 000 is a save", async () => {
   assert.deepEqual(await W.outcome("00".repeat(32)), { number: 0, saved: true });
   const o = await W.outcome("00".repeat(31) + "01");
   assert.deepEqual(o, { number: 1, saved: false });
   assert.equal(W.fmtNumber(7), "007");
-  assert.equal(W.chanceAtMost(0), 1 / 1000);
-  assert.equal(W.chanceAtMost(499), 0.5);
+  assert.equal(W.ODDS, 144);
+  assert.equal(W.chanceAtMost(0), 1 / 144);
+  assert.equal(W.chanceAtMost(71), 0.5);
+  assert.equal(W.fmtNumber(143), "143");
 });
 
 test("practice numbers reject the top of the 32-bit range", () => {
-  const vals = [2 ** 32 - 1, 4_294_967_000, 1234]; // limit is 4 294 967 000
-  assert.equal(W.localNumber(() => vals.shift()), 1234 % 1000);
+  const limit = Math.floor(2 ** 32 / 144) * 144;
+  const vals = [2 ** 32 - 1, limit, limit - 1];
+  assert.equal(W.localNumber(() => vals.shift()), (limit - 1) % 144);
   for (let i = 0; i < 200; i++) {
     const n = W.localNumber();
-    assert.ok(Number.isInteger(n) && n >= 0 && n < 1000);
+    assert.ok(Number.isInteger(n) && n >= 0 && n < 144);
   }
 });
 
@@ -104,13 +107,13 @@ test("a log of drives checks out offline, and tampering is caught", async () => 
 test("summary compares saves and how low the numbers ran with chance", () => {
   const s0 = W.summarize([]);
   assert.equal(s0.drives, 0);
-  const s = W.summarize([{ number: 0, saved: true }, { number: 999, saved: false }]);
+  const s = W.summarize([{ number: 0, saved: true }, { number: 143, saved: false }]);
   assert.equal(s.saves.count, 1);
-  assert.ok(Math.abs(s.saves.expected - 0.002) < 1e-12);
-  assert.ok(Math.abs(s.saves.p - (1 - 0.999 ** 2)) < 1e-12);
-  assert.equal(s.low.mean, 499.5);
+  assert.ok(Math.abs(s.saves.expected - 2 / 144) < 1e-12);
+  assert.ok(Math.abs(s.saves.p - (1 - (143 / 144) ** 2)) < 1e-12);
+  assert.equal(s.low.mean, 71.5);
   assert.ok(Math.abs(s.low.z) < 1e-12);
   assert.equal(s.lowest, 0);
-  const lowRun = W.summarize(Array.from({ length: 10 }, () => ({ number: 100, saved: false })));
+  const lowRun = W.summarize(Array.from({ length: 10 }, () => ({ number: 15, saved: false })));
   assert.ok(lowRun.low.z > 3 && lowRun.low.p < 0.01);
 });

@@ -17,7 +17,7 @@ Tic-tac-toe, Nim, Four in a Row, Mancala, Hex and Reversi support signed beacon 
 
 ## Beacon moments
 
-- **Take the Wheel** — a 7 to 10 second night drive, then a deer steps into the lane 2.5 s before a sealed drand round. The round's number from 000 to 999 decides it: 000 swerves (1 in 1000). Totals compare saves and how low the numbers ran with chance.
+- **Take the Wheel** — a 7 to 10 second night drive, then a deer steps into the lane 2.5 s before a sealed drand round. The round's number from 000 to 143 decides it: 000 swerves (1 in 144); anything else spins the car out and flips it. Totals compare saves and how low the numbers ran with chance.
 
 ## Release gates
 

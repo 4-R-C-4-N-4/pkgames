@@ -5,9 +5,9 @@
 // sealed when the drive began, so the number that decides the swerve does not
 // exist yet while the deer is in your headlights. That window is the PK window.
 //
-// The round's randomness is turned into a number from 000 to 999 by the same
+// The round's randomness is turned into a number from 000 to 143 by the same
 // unbiased draw the boards use. The wheel takes itself only on 000, a 1 in
-// 1000 event. Every other number is a collision. Lower is closer, so each
+// 144 event. Every other number is a collision. Lower is closer, so each
 // encounter also reports how rare a number that low or lower is.
 //
 // Nothing here touches the page, so the whole rule can be tested and an
@@ -20,7 +20,7 @@ import { tailAtLeast, normalTail } from "../core/stats.js";
 export const ID = "wheel";
 export const TITLE = "Take the Wheel";
 export const LOG_FORMAT = 1;
-export const ODDS = 1000;        // the number is drawn from 0 … ODDS-1
+export const ODDS = 144;         // the number is drawn from 0 … ODDS-1
 export const SAVE_BELOW = 1;     // the wheel takes itself when number < SAVE_BELOW
 export const MIN_DRIVE_MS = 7000; // normal driving before the deer, at least
 export const DEER_LEAD_MS = 2500; // the deer steps out this long before its round is published

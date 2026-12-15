@@ -33,12 +33,12 @@ One drive is one PK attempt on a public beacon round.
   (`wheel|night-N|swerve|round|time|nonce`, the same seal as the boards).
 - You drive at night for 7 to 10 seconds. A deer steps into your lane 2.5
   seconds before the sealed round exists, and the scene slows while you wait.
-- The round's randomness becomes a number from 000 to 999 by the boards'
-  unbiased draw. **000** is a save (1 in 1000): the wheel turns by itself.
-  Anything else is a collision. Lower is closer, and every drive says how often
+- The round's randomness becomes a number from 000 to 143 by the boards'
+  unbiased draw. **000** is a save (1 in 144): the wheel turns by itself.
+  Anything else and the car spins out and flips. Lower is closer, and every drive says how often
   chance gives a number that low.
 - Totals compare saves with chance and whether your numbers ran low (mean
-  against 499.5). Export the log and anyone can recheck every drive offline.
+  against 71.5). Export the log and anyone can recheck every drive offline.
   Practice drives use local Web Crypto and are never recorded.
 
 ## [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/)

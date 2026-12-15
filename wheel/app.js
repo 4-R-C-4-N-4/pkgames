@@ -63,6 +63,9 @@ const scene = {
   traveled: 0,
   camX: LANE_X,
   wheel: 0,         // steering wheel angle, radians
+  yaw: 0,           // the car's heading off the road, radians
+  roll: 0,          // the car's roll in a flip, radians
+  crack: 0,         // how much of the cracked windscreen shows
   shake: 0,
   flash: 0,
   black: 0,
@@ -84,66 +87,90 @@ function draw() {
   const W_ = canvas.width, H = canvas.height;
   const hz = H * 0.44;            // horizon
   const f = H * 0.95;             // focal length in pixels
-  const sx = (x, z) => W_ / 2 + ((x - scene.camX) * f) / z;
-  const sy = (y, z) => hz + ((CAM_H - y) * f) / z;
-  const lit = (z, x) => {
-    // headlights: bright near and ahead, gone by ~80 m and off to the sides
-    const ahead = Math.pow(Math.max(0, 1 - z / 70), 1.4);
-    const side = Math.max(0, 1 - Math.abs(x - scene.camX) / (2.2 + z * 0.35));
+  const cy = Math.cos(scene.yaw), sy_ = Math.sin(scene.yaw);
+  // World point to screen, seen from the car: x across the road, y up, z
+  // along the road. yaw turns the car (positive is to the right).
+  const proj = (x, y, z) => {
+    const dx = x - scene.camX;
+    const rx = dx * cy - z * sy_, rz = dx * sy_ + z * cy;
+    if (rz < 0.5) return null;
+    return { X: W_ / 2 + (rx * f) / rz, Y: hz + ((CAM_H - y) * f) / rz, rx, rz };
+  };
+  const lit = (p) => {
+    // headlights follow the car: bright near and ahead, gone by ~70 m and off to the sides
+    const ahead = Math.pow(Math.max(0, 1 - p.rz / 70), 1.4);
+    const side = Math.max(0, 1 - Math.abs(p.rx) / (2.2 + p.rz * 0.35));
     return Math.min(1, ahead * (0.35 + 0.65 * side));
   };
+  const quad = (pts) => { ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p.X, p.Y) : ctx.moveTo(p.X, p.Y))); ctx.fill(); };
 
+  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W_, H);
   ctx.save();
   if (scene.shake > 0 && !reduceMotion()) ctx.translate((Math.random() - 0.5) * scene.shake * W_ * 0.03, (Math.random() - 0.5) * scene.shake * H * 0.03);
+  if (scene.roll) {
+    // the car rolls, so the world turns around the windscreen
+    ctx.translate(W_ / 2, H * 0.5); ctx.rotate(scene.roll); ctx.scale(1.25, 1.25); ctx.translate(-W_ / 2, -H * 0.5);
+  }
 
-  // sky and stars
+  // sky and stars; turning slides them sideways
   const sky = ctx.createLinearGradient(0, 0, 0, hz);
   sky.addColorStop(0, "#02030a"); sky.addColorStop(1, "#0b1426");
-  ctx.fillStyle = sky; ctx.fillRect(-W_, -H, W_ * 3, hz + H);
+  ctx.fillStyle = sky; ctx.fillRect(-W_, -H * 2, W_ * 3, hz + H * 2);
+  const pan = -scene.yaw * f;
   for (const s of world.stars) {
+    const x = (((s.x * W_ + pan) % W_) + W_) % W_;
     ctx.fillStyle = `rgba(220,228,255,${s.a * 0.8})`;
-    ctx.fillRect(s.x * W_, s.y * hz * 0.95, Math.max(1, W_ / 700), Math.max(1, W_ / 700));
+    ctx.fillRect(x, s.y * hz * 0.95, Math.max(1, W_ / 700), Math.max(1, W_ / 700));
   }
   // far ridge of trees on the horizon
   ctx.fillStyle = "#03060b";
   ctx.beginPath(); ctx.moveTo(-W_, hz + 2);
-  world.ridge.forEach((v, i) => ctx.lineTo((i / (world.ridge.length - 1)) * W_ * 1.4 - W_ * 0.2 - (scene.camX - LANE_X) * 8, hz - H * (0.03 + v * 0.06)));
+  const span = W_ * 1.4, n = world.ridge.length;
+  for (let rep = -2; rep <= 2; rep++) {
+    world.ridge.forEach((v, i) => ctx.lineTo(rep * span + (i / (n - 1)) * span - W_ * 0.2 + pan - (scene.camX - LANE_X) * 8, hz - H * (0.03 + v * 0.06)));
+  }
   ctx.lineTo(W_ * 2, hz + 2); ctx.fill();
 
   // ground, with a faint spill of headlight on the verges
-  ctx.fillStyle = "#030503"; ctx.fillRect(-W_, hz, W_ * 3, H);
+  ctx.fillStyle = "#030503"; ctx.fillRect(-W_, hz, W_ * 3, H * 3);
   const spill = ctx.createRadialGradient(W_ / 2, H * 0.95, H * 0.05, W_ / 2, H * 0.9, H * 0.65);
   spill.addColorStop(0, "rgba(60,72,40,0.55)"); spill.addColorStop(1, "rgba(60,72,40,0)");
-  ctx.fillStyle = spill; ctx.fillRect(-W_, hz, W_ * 3, H);
+  ctx.fillStyle = spill; ctx.fillRect(-W_, hz, W_ * 3, H * 3);
 
   // road surface, built from strips so it fades with the headlights
-  const zFar = 160, zNear = 1.2;
-  for (let z = zFar; z > zNear; z -= z > 40 ? 6 : z > 12 ? 2 : 0.6) {
-    const z2 = Math.max(zNear, z - (z > 40 ? 6 : z > 12 ? 2 : 0.6));
-    const L = lit(z, scene.camX);
-    const g = Math.round(7 + 105 * Math.pow(L, 1.6));
-    ctx.fillStyle = `rgb(${g},${g},${g + 3})`;
-    ctx.beginPath();
-    ctx.moveTo(sx(-ROAD_HALF, z), sy(0, z)); ctx.lineTo(sx(ROAD_HALF, z), sy(0, z));
-    ctx.lineTo(sx(ROAD_HALF, z2), sy(0, z2)); ctx.lineTo(sx(-ROAD_HALF, z2), sy(0, z2));
-    ctx.fill();
+  const zFar = 160, zNear = 0.4;
+  for (let z = zFar; z > zNear; ) {
+    const step = z > 40 ? 6 : z > 12 ? 2 : 0.6;
+    const z2 = Math.max(zNear, z - step);
+    const pts = [proj(-ROAD_HALF, 0, z), proj(ROAD_HALF, 0, z), proj(ROAD_HALF, 0, z2), proj(-ROAD_HALF, 0, z2)];
+    if (pts.every(Boolean)) {
+      const mid = proj(0, 0, (z + z2) / 2) || pts[0];
+      const g = Math.round(7 + 105 * Math.pow(lit(mid), 1.6));
+      ctx.fillStyle = `rgb(${g},${g},${g + 3})`;
+      quad(pts);
+    }
+    z = z2;
   }
   // edge lines and the dashed centre line
   const off = scene.traveled % 12;
   for (let k = 0; k < 14; k++) {
     const a = k * 12 - off + 1.5, b = a + 4;
     if (b < zNear) continue;
-    const za = Math.max(zNear, a), zb = b;
-    const L = lit(za, 0);
-    ctx.fillStyle = `rgba(232,196,96,${0.15 + 0.85 * L})`;
-    const wa = 0.12;
-    ctx.beginPath();
-    ctx.moveTo(sx(-wa, za), sy(0, za)); ctx.lineTo(sx(wa, za), sy(0, za));
-    ctx.lineTo(sx(wa, zb), sy(0, zb)); ctx.lineTo(sx(-wa, zb), sy(0, zb)); ctx.fill();
+    const za = Math.max(zNear, a), wa = 0.12;
+    const pts = [proj(-wa, 0, za), proj(wa, 0, za), proj(wa, 0, b), proj(-wa, 0, b)];
+    if (!pts.every(Boolean)) continue;
+    ctx.fillStyle = `rgba(232,196,96,${0.15 + 0.85 * lit(pts[0])})`;
+    quad(pts);
   }
+  ctx.strokeStyle = "rgba(220,224,235,0.35)"; ctx.lineWidth = Math.max(1, W_ / 500);
   for (const ex of [-ROAD_HALF + 0.2, ROAD_HALF - 0.2]) {
-    ctx.strokeStyle = "rgba(220,224,235,0.35)"; ctx.lineWidth = Math.max(1, W_ / 500);
-    ctx.beginPath(); ctx.moveTo(sx(ex, zFar), sy(0, zFar)); ctx.lineTo(sx(ex, zNear + 0.4), sy(0, zNear + 0.4)); ctx.stroke();
+    ctx.beginPath(); let on = false;
+    for (let z = zFar; z > zNear; z -= z > 20 ? 5 : 0.5) {
+      const p = proj(ex, 0, z);
+      if (!p) { on = false; continue; }
+      if (on) ctx.lineTo(p.X, p.Y); else { ctx.moveTo(p.X, p.Y); on = true; }
+    }
+    ctx.stroke();
   }
 
   // trees and the deer, far to near
@@ -151,32 +178,38 @@ function draw() {
   for (const t of world.trees) {
     let z = t.z - (scene.traveled % 182);
     if (z < 1) z += 182;
-    things.push({ kind: "tree", t, z });
+    const p = proj(t.x, 0, z);
+    if (p) things.push({ kind: "tree", t, p });
   }
-  if (scene.deer) things.push({ kind: "deer", z: scene.deer.z - scene.traveled });
-  things.sort((a, b) => b.z - a.z);
+  if (scene.deer) {
+    const p = proj(scene.deer.x, 0, scene.deer.z - scene.traveled);
+    if (p && p.rz > 2.6) things.push({ kind: "deer", p });
+  }
+  things.sort((a, b) => b.p.rz - a.p.rz);
   for (const o of things) {
-    if (o.z < (o.kind === "deer" ? 2.6 : 0.6) || o.z > 175) continue;
-    if (o.kind === "tree") drawTree(o.t, o.z, sx, sy, lit);
-    else drawDeer(scene.deer, o.z, sx, sy, lit, f);
+    if (o.p.rz > 175) continue;
+    if (o.kind === "tree") drawTree(o.t, o.p, f, lit);
+    else drawDeer(scene.deer, o.p, f, lit);
   }
 
   // headlight glow
   const glow = ctx.createRadialGradient(W_ / 2, H * 0.78, H * 0.05, W_ / 2, H * 0.7, H * 0.7);
   glow.addColorStop(0, "rgba(255,240,200,0.10)"); glow.addColorStop(1, "rgba(255,240,200,0)");
-  ctx.fillStyle = glow; ctx.fillRect(0, 0, W_, H);
-
-  drawCabin(W_, H);
+  ctx.fillStyle = glow; ctx.fillRect(-W_, -H, W_ * 3, H * 3);
   ctx.restore();
+
+  if (scene.crack > 0) drawCrack(W_, H, scene.crack);
+  drawCabin(W_, H);
 
   if (scene.flash > 0) { ctx.fillStyle = `rgba(255,255,255,${scene.flash})`; ctx.fillRect(0, 0, W_, H); }
   if (scene.black > 0) { ctx.fillStyle = `rgba(0,0,0,${scene.black})`; ctx.fillRect(0, 0, W_, H); }
 }
 
-function drawTree(t, z, sx, sy, lit) {
-  const L = lit(z, t.x);
-  const x0 = sx(t.x, z), yb = sy(0, z), yt = sy(t.h, z), yc = sy(t.h * 0.22, z);
-  const w = (t.w * canvas.height * 0.95) / z;
+function drawTree(t, p, f, lit) {
+  const L = lit(p);
+  const s = f / p.rz;
+  const x0 = p.X, yb = p.Y, yt = p.Y - t.h * s, yc = p.Y - t.h * 0.22 * s;
+  const w = t.w * s;
   const tw = Math.max(1, w * 0.12);
   const c = (base, k) => Math.round(base + k * L);
   ctx.fillStyle = `rgb(${c(6, 40)},${c(5, 30)},${c(4, 20)})`;
@@ -185,10 +218,10 @@ function drawTree(t, z, sx, sy, lit) {
   ctx.beginPath(); ctx.moveTo(x0, yt); ctx.lineTo(x0 + w / 2, yc + (yb - yc) * 0.1); ctx.lineTo(x0 - w / 2, yc + (yb - yc) * 0.1); ctx.fill();
 }
 
-function drawDeer(d, z, sx, sy, lit, f) {
-  const L = Math.max(0.12, lit(z, d.x));
-  const s = f / z;                 // pixels per metre at this distance
-  const x0 = sx(d.x, z), yg = sy(0, z);
+function drawDeer(d, p, f, lit) {
+  const L = Math.max(0.12, lit(p));
+  const s = f / p.rz;              // pixels per metre at this distance
+  const x0 = p.X, yg = p.Y;
   const dir = d.dir;               // +1 faces right, -1 faces left
   const col = `rgb(${Math.round(30 + 150 * L)},${Math.round(20 + 100 * L)},${Math.round(12 + 60 * L)})`;
   const bodyY = yg - 1.0 * s, bodyW = 1.35 * s, bodyH = 0.5 * s;
@@ -216,6 +249,28 @@ function drawDeer(d, z, sx, sy, lit, f) {
     ctx.fillStyle = `rgba(210,255,220,${Math.min(1, L * 1.4)})`;
     const er = Math.max(1.2, 0.035 * s);
     ctx.beginPath(); ctx.arc(hx - 0.06 * s, hy - 0.01 * s, er, 0, Math.PI * 2); ctx.arc(hx + 0.06 * s, hy - 0.01 * s, er, 0, Math.PI * 2); ctx.fill();
+  }
+}
+
+// A cracked windscreen after the roll. Fixed lines, so it doesn't flicker.
+const CRACKS = (() => {
+  const r = rng(31), out = [];
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + r() * 0.4;
+    const pts = [[0, 0]];
+    let x = 0, y = 0;
+    for (let k = 0; k < 4; k++) { x += Math.cos(a + (r() - 0.5) * 0.6) * (0.05 + r() * 0.08); y += Math.sin(a + (r() - 0.5) * 0.6) * (0.05 + r() * 0.08); pts.push([x, y]); }
+    out.push(pts);
+  }
+  return out;
+})();
+function drawCrack(W_, H, k) {
+  const cx = W_ * 0.62, cyy = H * 0.3, s = H * 1.1;
+  ctx.strokeStyle = `rgba(215,225,240,${0.55 * k})`; ctx.lineWidth = Math.max(1, W_ / 600);
+  for (const pts of CRACKS) {
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => (i ? ctx.lineTo(cx + x * s, cyy + y * s) : ctx.moveTo(cx, cyy)));
+    ctx.stroke();
   }
 }
 
@@ -277,7 +332,7 @@ function animate(step, until) {
 // One drive. `plan` gives the schedule; `getNumber()` resolves with
 // { number, saved } once the deciding number exists.
 async function playDrive({ plan, getNumber, label }) {
-  Object.assign(scene, { mode: "drive", traveled: 0, camX: LANE_X, wheel: 0, shake: 0, flash: 0, black: 0, deer: null, ts: 1 });
+  Object.assign(scene, { mode: "drive", traveled: 0, camX: LANE_X, wheel: 0, yaw: 0, roll: 0, crack: 0, shake: 0, flash: 0, black: 0, deer: null, ts: 1 });
   setDigits("···"); ui.number.classList.remove("show"); caption("");
   let outcome = null, failed = null;
   const pending = getNumber().then((o) => { outcome = o; }, (e) => { failed = e; });
@@ -353,20 +408,26 @@ async function playDrive({ plan, getNumber, label }) {
     }, () => t > 3.4);
   } else {
     scene.mode = "crash";
-    let t = 0;
+    // the car loses the road: a jerk of the wheel, a spin out, then it rolls
+    caption("");
+    const ease = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const rate = fast ? 3 : 1;
+    let t = 0, x0 = scene.camX;
     await animate((dt) => {
-      t += dt;
-      const dz = scene.deer.z - scene.traveled;
-      if (dz > 3) { scene.ts = Math.min(1, scene.ts + dt * 2); scene.traveled += SPEED * 0.7 * scene.ts * dt; }
-      else if (!scene.hit) { scene.hit = true; scene.flash = fast ? 0 : 0.85; scene.shake = 1; }
-      if (scene.hit) {
-        scene.flash = Math.max(0, scene.flash - dt * 2.5);
-        scene.shake = Math.max(0, scene.shake - dt * 1.5);
-        scene.black = Math.min(0.92, scene.black + dt * 0.9);
-      }
-    }, () => scene.hit && scene.black >= 0.92);
-    scene.hit = false;
-    caption("Impact.");
+      t += dt * rate;
+      scene.ts = Math.min(1, scene.ts + dt * 3);
+      scene.traveled += SPEED * scene.ts * dt * (1 - ease(1.2, 3.0, t)) * Math.cos(scene.yaw * 0.5);
+      scene.wheel = 1.4 * Math.sin(Math.min(1, t / 0.35) * Math.PI / 2) - 2.6 * ease(0.35, 0.8, t) + 1.2 * ease(0.8, 1.4, t);
+      scene.yaw = 1.35 * ease(0.25, 1.7, t) + 0.5 * Math.sin(ease(1.6, 3.2, t) * Math.PI);
+      scene.camX = x0 - 3.2 * ease(0.2, 1.6, t);
+      scene.roll = fast ? (t > 1.6 ? Math.PI : 0) : 3 * Math.PI * ease(1.3, 2.9, t);
+      scene.shake = !fast && t > 1.3 && t < 3.1 ? 0.5 + 0.5 * Math.abs(Math.sin(t * 8)) : Math.max(0, scene.shake - dt * 2);
+      scene.crack = ease(1.9, 2.3, t);
+      scene.black = 0.55 * ease(2.9, 3.8, t);
+      if (t > 0.9) { scene.deer.bolt = true; scene.deer.dir = 1; scene.deer.x += 6 * dt; scene.deer.walk += dt * 1.6; }
+    }, () => t > 4.0);
+    scene.shake = 0;
+    caption("The car spun out and rolled.");
   }
   scene.mode = "done";
   ui.hudL.textContent = ""; ui.hudR.textContent = "";
@@ -460,7 +521,7 @@ function showResult(e, practice) {
   $("result").classList.toggle("save", e.saved);
   $("r-title").textContent = e.saved ? `${num}. The wheel took itself.` : `${num}. You needed 000.`;
   $("r-detail").textContent = (practice ? "Practice drive, not recorded. " : "") +
-    (e.saved ? `You swerved clear and the deer bolted into the trees. Chance gives this 1 time in ${W.ODDS / W.SAVE_BELOW}.` : `The car hit the deer. ${rare[0].toUpperCase() + rare.slice(1)}.`);
+    (e.saved ? `You swerved clear and the deer bolted into the trees. Chance gives this 1 time in ${W.ODDS / W.SAVE_BELOW}.` : `The car spun out and rolled. ${rare[0].toUpperCase() + rare.slice(1)}.`);
   $("r-proof").textContent = practice ? "Drawn by this browser's own random numbers."
     : `round ${fmtRound(e.round)} · randomness ${short(e.beacon.randomness)} · seal ${short(e.seal)} · signature checked`;
   setStatus(e.saved ? `${num}: the wheel took itself.` : `${num}: impact. Press Drive to go again.`);
@@ -473,7 +534,7 @@ function renderTotals() {
   const card = (big, small) => { const d = document.createElement("div"); d.innerHTML = `<b></b>`; d.firstChild.textContent = big; d.append(small); $("t-cards").append(d); };
   card(String(s.drives), s.drives === 1 ? "drive" : "drives");
   card(String(s.saves.count), `saves · ${s.saves.expected.toFixed(3)} expected`);
-  card(s.drives ? Math.round(s.low.mean).toString() : "–", "average number · chance 499.5");
+  card(s.drives ? Math.round(s.low.mean).toString() : "–", `average number · chance ${s.low.expected}`);
   card(s.drives ? W.fmtNumber(s.lowest) : "–", "lowest number");
   $("t-recent").innerHTML = "";
   for (const e of enc.slice(-12)) {
