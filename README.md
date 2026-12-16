@@ -2,7 +2,7 @@
 
 Pushing the draw. [Roadmap and build order](ROADMAP.md) · [Play on GitHub Pages](https://4-r-c-4-n-4.github.io/pkgames/)
 
-Twelve browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
+Thirteen browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
 
 - [Monkey Temple](https://4-r-c-4-n-4.github.io/pkgames/temple/) — Guide Pip through twelve doors. Don’t miss the golden bananas.
 - [Alchemy](https://4-r-c-4-n-4.github.io/pkgames/alchemy/) — Hold the crucible steady. Try for gold, then reverse the pull.
@@ -16,12 +16,30 @@ Twelve browser games. Arcade draws happen on-device. Beacon boards use signed dr
 - [Hex](https://4-r-c-4-n-4.github.io/pkgames/hex/) — Build a bridge between opposite edges.
 - [Reversi](https://4-r-c-4-n-4.github.io/pkgames/reversi/) — Trap a line, flip the discs and claim the corners.
 - [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/) — Push for three in a row across seven beacon boards.
+- [Take the Wheel](https://4-r-c-4-n-4.github.io/pkgames/wheel/) — A night drive, a deer in the headlights, and one sealed beacon number. Only 000 takes the wheel.
 
 Puppy Rescue saves and exports its own history. Earlier arcade runs marked `scene: rescue-1` remain in place and are read by Rescue only; unmarked Vault arcade and pilot runs remain in The Vault. Unknown scenes are left untouched and excluded from both.
 
 ## [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/)
 
 Tap a chest or press A/D for 40 chambers. Arcade reveals gems immediately; the [timing pilot](docs/VAULT.md) randomly assigns immediate or end-of-run disclosure. Local Web Crypto, no beacon or public proof. History stays in this browser until cleared. Export all completed and interrupted runs as JSON between games. Side codes 0/1 = left/right; ms measures time since input was enabled (including idle time).
+
+## [Take the Wheel](https://4-r-c-4-n-4.github.io/pkgames/wheel/)
+
+One drive is one PK attempt on a public beacon round.
+
+- Press **Drive**. The page picks the first drand quicknet round published at
+  least 9.5 seconds later and seals your intention to swerve against it
+  (`wheel|night-N|swerve|round|time|nonce`, the same seal as the boards).
+- You drive at night for 7 to 10 seconds. A deer steps into your lane 2.5
+  seconds before the sealed round exists, and the scene slows while you wait.
+- The round's randomness becomes a number from 000 to 143 by the boards'
+  unbiased draw. **000** is a save (1 in 144): the wheel turns by itself.
+  Anything else and the car spins out and flips. Lower is closer, and every drive says how often
+  chance gives a number that low.
+- Totals compare saves with chance and whether your numbers ran low (mean
+  against 71.5). Export the log and anyone can recheck every drive offline.
+  Practice drives use local Web Crypto and are never recorded.
 
 ## [Tic-tac-toe](https://4-r-c-4-n-4.github.io/pkgames/tictactoe/)
 
@@ -114,6 +132,7 @@ done
 - `games/index.js`: every game by id, so a log is checked against its own game.
 - `ui/shared.js`, `style.css`: page parts every game shares.
 - `tictactoe/`: the tic-tac-toe page.
+- `games/wheel.js`, `wheel/`: Take the Wheel's rules, log check and page.
 - `index.html`: the landing page that lists the games.
 - `vendor/`: the BLS signature check. See `vendor/README.md`.
 
