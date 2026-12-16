@@ -41,6 +41,11 @@ const LANE_X = 1.75;    // the car drives in the right lane
 const ROAD_HALF = 3.6;
 const DEER_FROM = ROAD_HALF + 3;  // steps out of the trees on the right
 const DEER_TO = LANE_X - 0.1;     // and stops in the middle of your lane
+// The car never slows. The deer steps out far enough ahead that the car is
+// still DECIDE_GAP metres short of it a moment after the round is due, which
+// is when the number is normally in hand.
+const DECIDE_GAP = 20;
+const DECIDE_AFTER_MS = 600;
 
 // Seeded so the same trees and stars come back each drive.
 function rng(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -59,7 +64,7 @@ function makeWorld() {
 const world = makeWorld();
 
 const scene = {
-  mode: "idle",     // idle · drive · deer · reveal · save · crash · done
+  mode: "idle",     // idle · drive · deer · save · crash · done
   traveled: 0,
   camX: LANE_X,
   wheel: 0,         // steering wheel angle, radians
@@ -70,7 +75,6 @@ const scene = {
   flash: 0,
   black: 0,
   deer: null,       // { x, z (absolute along road), walk, bolt }
-  ts: 1,            // time scale (slow motion near the deer)
   last: 0,
 };
 
@@ -303,15 +307,10 @@ function drawCabin(W_, H) {
 
 let busy = false;
 const ui = {
-  number: $("number"), digits: [...document.querySelectorAll("#number .dg")],
   caption: $("caption"), hudL: $("hud-left"), hudR: $("hud-right"),
 };
 function setStatus(t) { $("status").textContent = t; }
 function caption(t) { ui.caption.textContent = t || ""; ui.caption.classList.toggle("show", !!t); }
-function setDigits(text, save) {
-  ui.digits.forEach((d, i) => { d.textContent = text[i] || "·"; });
-  ui.number.classList.toggle("save", !!save);
-}
 
 // Runs the scene against the wall clock until `until()` is true.
 function animate(step, until) {
@@ -332,64 +331,44 @@ function animate(step, until) {
 // One drive. `plan` gives the schedule; `getNumber()` resolves with
 // { number, saved } once the deciding number exists.
 async function playDrive({ plan, getNumber, label }) {
-  Object.assign(scene, { mode: "drive", traveled: 0, camX: LANE_X, wheel: 0, yaw: 0, roll: 0, crack: 0, shake: 0, flash: 0, black: 0, deer: null, ts: 1 });
-  setDigits("···"); ui.number.classList.remove("show"); caption("");
+  Object.assign(scene, { mode: "drive", traveled: 0, camX: LANE_X, wheel: 0, yaw: 0, roll: 0, crack: 0, shake: 0, flash: 0, black: 0, deer: null });
+  caption("");
   let outcome = null, failed = null;
   const pending = getNumber().then((o) => { outcome = o; }, (e) => { failed = e; });
-  let worldT = 0;
+  const decideAt = plan.revealAt + DECIDE_AFTER_MS;
+  ui.hudL.textContent = "55 mph"; ui.hudR.textContent = "";
 
   // 1. normal driving, then the deer steps out of the trees on the right
   setStatus(`${label} Driving.`);
   await animate((dt, now) => {
     scene.traveled += SPEED * dt;
     scene.wheel = Math.sin(now / 900) * 0.02;
-    ui.hudL.textContent = `55 mph`;
-    ui.hudR.textContent = plan.round ? `round ${fmtRound(plan.round)} sealed` : "practice";
     if (now >= plan.deerAt && !scene.deer) {
-      scene.deer = { x: DEER_FROM, z: scene.traveled + 46, walk: 0, dir: -1, bolt: false };
+      const ahead = DECIDE_GAP + SPEED * Math.max(0, decideAt - now) / 1000;
+      scene.deer = { x: DEER_FROM, z: scene.traveled + ahead, walk: 0, dir: -1, bolt: false, t0: now };
       scene.mode = "deer";
       setStatus("A deer steps into the road.");
     }
   }, () => scene.mode === "deer");
 
-  // 2. the PK window: slow motion while the round doesn't exist yet
+  // 2. full speed at the deer, which walks to the middle of your lane.
+  // If the number is late, the deer stays just ahead until it arrives.
   await animate((dt, now) => {
-    const sinceDeer = (now - plan.deerAt) / 1000;
-    const dz = scene.deer.z - scene.traveled;
-    scene.ts = Math.max(0.03, Math.min(1 - (sinceDeer / (W.DEER_LEAD_MS / 1000)) * 0.85, (dz - 7) / 30));
-    const wdt = dt * scene.ts;
-    worldT += wdt;
-    scene.traveled += SPEED * wdt;
-    scene.deer.walk += wdt;
-    // the deer reaches the middle of your lane as the round comes due
-    const k = Math.min(1, sinceDeer / (W.DEER_LEAD_MS / 1000 - 0.3));
-    scene.deer.x = DEER_FROM + (DEER_TO - DEER_FROM) * (1 - (1 - k) * (1 - k));
+    scene.traveled += SPEED * dt;
+    scene.deer.walk += dt;
     scene.wheel = 0;
-    const toRound = (plan.revealAt - now) / 1000;
-    ui.hudL.textContent = `${Math.round(55 * scene.ts)} mph`;
-    ui.hudR.textContent = toRound > 0
-      ? (plan.round ? `round ${fmtRound(plan.round)} in ${toRound.toFixed(1)}s` : `number in ${toRound.toFixed(1)}s`)
-      : "waiting for the number…";
-  }, () => (outcome || failed) && Date.now() >= plan.revealAt);
+    const k = Math.min(1, (now - scene.deer.t0) / Math.max(1, decideAt - 400 - scene.deer.t0));
+    scene.deer.x = DEER_FROM + (DEER_TO - DEER_FROM) * (1 - (1 - k) * (1 - k));
+    scene.deer.z = Math.max(scene.deer.z, scene.traveled + DECIDE_GAP);
+  }, () => (outcome || failed) && Date.now() >= decideAt);
   await pending;
   if (failed) {
-    scene.mode = "done"; ui.hudR.textContent = "";
+    scene.mode = "done"; ui.hudL.textContent = "";
     caption("The beacon didn't answer.");
     await animate((dt) => { scene.black = Math.min(0.7, scene.black + dt); }, () => scene.black >= 0.7);
     throw failed;
   }
-
-  // 3. the number, one digit at a time, while the car crawls on
-  scene.mode = "reveal";
-  const digits = W.fmtNumber(outcome.number);
-  ui.number.classList.add("show");
-  setDigits("···");
   const fast = reduceMotion();
-  for (let i = 1; i <= digits.length; i++) {
-    const until = performance.now() + (fast ? 120 : 520);
-    await animate((dt) => { scene.traveled += SPEED * scene.ts * dt; scene.deer.walk += scene.ts * dt; }, () => performance.now() >= until);
-    setDigits(digits.slice(0, i) + "···".slice(i), outcome.saved && i === digits.length);
-  }
 
   // 4. the wheel turns itself, or it doesn't
   if (outcome.saved) {
@@ -398,9 +377,8 @@ async function playDrive({ plan, getNumber, label }) {
     let t = 0;
     await animate((dt) => {
       t += dt;
-      scene.ts = Math.min(1, scene.ts + dt * 0.8);
-      scene.traveled += SPEED * scene.ts * dt * (t > 2.2 ? Math.max(0, 1 - (t - 2.2)) : 1);
-      const k = Math.min(1, t / 0.7);
+      scene.traveled += SPEED * dt * (t > 2.2 ? Math.max(0, 1 - (t - 2.2)) : 1);
+      const k = Math.min(1, t / 0.5);
       scene.wheel = -0.9 * Math.sin(Math.min(Math.PI, t * 1.6));
       scene.camX = LANE_X - 3.4 * (k * k * (3 - 2 * k)) + (t > 1.6 ? Math.min(3.4, (t - 1.6) * 2.2) : 0);
       scene.deer.bolt = true; scene.deer.dir = 1;
@@ -415,8 +393,7 @@ async function playDrive({ plan, getNumber, label }) {
     let t = 0, x0 = scene.camX;
     await animate((dt) => {
       t += dt * rate;
-      scene.ts = Math.min(1, scene.ts + dt * 3);
-      scene.traveled += SPEED * scene.ts * dt * (1 - ease(1.2, 3.0, t)) * Math.cos(scene.yaw * 0.5);
+      scene.traveled += SPEED * dt * (1 - ease(1.2, 3.0, t)) * Math.cos(scene.yaw * 0.5);
       scene.wheel = 1.4 * Math.sin(Math.min(1, t / 0.35) * Math.PI / 2) - 2.6 * ease(0.35, 0.8, t) + 1.2 * ease(0.8, 1.4, t);
       scene.yaw = 1.35 * ease(0.25, 1.7, t) + 0.5 * Math.sin(ease(1.6, 3.2, t) * Math.PI);
       scene.camX = x0 - 3.2 * ease(0.2, 1.6, t);
@@ -424,7 +401,7 @@ async function playDrive({ plan, getNumber, label }) {
       scene.shake = !fast && t > 1.3 && t < 3.1 ? 0.5 + 0.5 * Math.abs(Math.sin(t * 8)) : Math.max(0, scene.shake - dt * 2);
       scene.crack = ease(1.9, 2.3, t);
       scene.black = 0.55 * ease(2.9, 3.8, t);
-      if (t > 0.9) { scene.deer.bolt = true; scene.deer.dir = 1; scene.deer.x += 6 * dt; scene.deer.walk += dt * 1.6; }
+      if (t > 0.3) { scene.deer.bolt = true; scene.deer.dir = 1; scene.deer.x += 6 * dt; scene.deer.walk += dt * 1.6; }
     }, () => t > 4.0);
     scene.shake = 0;
     caption("The car spun out and rolled.");
@@ -484,7 +461,7 @@ async function beaconDrive() {
     };
     let o;
     try {
-      o = await playDrive({ plan, getNumber, label: `Drive ${n}. Intention sealed for round ${fmtRound(plan.round)}.` });
+      o = await playDrive({ plan, getNumber, label: `Drive ${n}. Intention sealed.` });
     } catch (e) {
       setStatus(`Round ${fmtRound(plan.round)} never arrived from drand, so this drive isn't counted.`);
       return;
