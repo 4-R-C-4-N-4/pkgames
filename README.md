@@ -33,7 +33,8 @@ One drive is one PK attempt on a public beacon round.
   (`wheel|night-N|swerve|round|time|nonce`, the same seal as the boards).
 - You drive at night for 7 to 10 seconds. A deer steps into your lane 2.5
   seconds before the sealed round exists. The car keeps its speed, and no
-  number shows during the drive; it appears with the result afterwards.
+  words or numbers show from pressing Drive until the ending has played out;
+  the number appears with the result afterwards.
 - The round's randomness becomes a number from 000 to 143 by the boards'
   unbiased draw. **000** is a save (1 in 144): the wheel turns by itself.
   Anything else and the car spins out and flips. Lower is closer, and every drive says how often

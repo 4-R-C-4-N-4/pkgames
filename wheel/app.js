@@ -306,11 +306,7 @@ function drawCabin(W_, H) {
 // ---------- the drive itself ----------
 
 let busy = false;
-const ui = {
-  caption: $("caption"), hudL: $("hud-left"), hudR: $("hud-right"),
-};
 function setStatus(t) { $("status").textContent = t; }
-function caption(t) { ui.caption.textContent = t || ""; ui.caption.classList.toggle("show", !!t); }
 
 // Runs the scene against the wall clock until `until()` is true.
 function animate(step, until) {
@@ -330,16 +326,15 @@ function animate(step, until) {
 
 // One drive. `plan` gives the schedule; `getNumber()` resolves with
 // { number, saved } once the deciding number exists.
-async function playDrive({ plan, getNumber, label }) {
+async function playDrive({ plan, getNumber }) {
   Object.assign(scene, { mode: "drive", traveled: 0, camX: LANE_X, wheel: 0, yaw: 0, roll: 0, crack: 0, shake: 0, flash: 0, black: 0, deer: null });
-  caption("");
   let outcome = null, failed = null;
   const pending = getNumber().then((o) => { outcome = o; }, (e) => { failed = e; });
   const decideAt = plan.revealAt + DECIDE_AFTER_MS;
-  ui.hudL.textContent = "55 mph"; ui.hudR.textContent = "";
 
   // 1. normal driving, then the deer steps out of the trees on the right
-  setStatus(`${label} Driving.`);
+  // No words on screen from Drive until the ending has played out.
+  setStatus("");
   await animate((dt, now) => {
     scene.traveled += SPEED * dt;
     scene.wheel = Math.sin(now / 900) * 0.02;
@@ -347,7 +342,6 @@ async function playDrive({ plan, getNumber, label }) {
       const ahead = DECIDE_GAP + SPEED * Math.max(0, decideAt - now) / 1000;
       scene.deer = { x: DEER_FROM, z: scene.traveled + ahead, walk: 0, dir: -1, bolt: false, t0: now };
       scene.mode = "deer";
-      setStatus("A deer steps into the road.");
     }
   }, () => scene.mode === "deer");
 
@@ -363,8 +357,7 @@ async function playDrive({ plan, getNumber, label }) {
   }, () => (outcome || failed) && Date.now() >= decideAt);
   await pending;
   if (failed) {
-    scene.mode = "done"; ui.hudL.textContent = "";
-    caption("The beacon didn't answer.");
+    scene.mode = "done";
     await animate((dt) => { scene.black = Math.min(0.7, scene.black + dt); }, () => scene.black >= 0.7);
     throw failed;
   }
@@ -373,7 +366,6 @@ async function playDrive({ plan, getNumber, label }) {
   // 4. the wheel turns itself, or it doesn't
   if (outcome.saved) {
     scene.mode = "save";
-    caption("The wheel turned by itself.");
     let t = 0;
     await animate((dt) => {
       t += dt;
@@ -387,7 +379,6 @@ async function playDrive({ plan, getNumber, label }) {
   } else {
     scene.mode = "crash";
     // the car loses the road: a jerk of the wheel, a spin out, then it rolls
-    caption("");
     const ease = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
     const rate = fast ? 3 : 1;
     let t = 0, x0 = scene.camX;
@@ -404,10 +395,8 @@ async function playDrive({ plan, getNumber, label }) {
       if (t > 0.3) { scene.deer.bolt = true; scene.deer.dir = 1; scene.deer.x += 6 * dt; scene.deer.walk += dt * 1.6; }
     }, () => t > 4.0);
     scene.shake = 0;
-    caption("The car spun out and rolled.");
   }
   scene.mode = "done";
-  ui.hudL.textContent = ""; ui.hudR.textContent = "";
   return outcome;
 }
 
@@ -434,7 +423,7 @@ async function beaconDrive() {
   lock(true);
   $("result").hidden = true;
   try {
-    setStatus("Checking the beacon clock…");
+    setStatus("");
     let latest;
     try { latest = await source.latest(); } catch (e) {
       setStatus("I couldn't reach drand, so this drive can't be sealed. A practice drive works offline.");
@@ -461,7 +450,7 @@ async function beaconDrive() {
     };
     let o;
     try {
-      o = await playDrive({ plan, getNumber, label: `Drive ${n}. Intention sealed.` });
+      o = await playDrive({ plan, getNumber });
     } catch (e) {
       setStatus(`Round ${fmtRound(plan.round)} never arrived from drand, so this drive isn't counted.`);
       return;
@@ -491,7 +480,6 @@ async function practiceDrive() {
     const plan = { round: null, startMs, deerAt, revealAt: deerAt + W.DEER_LEAD_MS };
     const o = await playDrive({
       plan,
-      label: "Practice drive, local number.",
       getNumber: async () => { await sleep(Math.max(0, plan.revealAt - Date.now())); const number = W.localNumber(); return { number, saved: W.isSave(number) }; },
     });
     showResult({ number: o.number, saved: o.saved }, true);
