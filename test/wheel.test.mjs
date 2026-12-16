@@ -60,6 +60,27 @@ test("the number is the unbiased draw over 144; only 000 is a save", async () =>
   assert.equal(W.fmtNumber(143), "143");
 });
 
+test("the rarity line is right at both ends of the range", () => {
+  assert.equal(W.rarityText(0), "A number this low or lower comes 1 time in 144.");
+  assert.equal(W.rarityText(1), "A number this low or lower comes 1 time in 72.");
+  assert.equal(W.rarityText(70), "A number this low or lower comes 1 time in 2.0.");
+  assert.equal(W.rarityText(71), "72 of the 144 numbers are this low or lower.");
+  assert.equal(W.rarityText(143), "144 of the 144 numbers are this low or lower.");
+});
+
+test("the device clock must agree with drand's at the start and when the deer steps out", () => {
+  const src = drandSource({ fetchFn: () => { throw new Error("offline"); } });
+  const now = Date.parse("2026-12-15T20:00:01.000Z");
+  const cur = src.roundAt(now);
+  assert.equal(W.clockAgrees(cur, now, src), true);
+  assert.equal(W.clockAgrees(cur - 1, now, src), true);
+  assert.equal(W.clockAgrees(cur + 1, now, src), false, "network ahead means this clock is behind");
+  const plan = W.planDrive(now, src);
+  assert.equal(W.roundOutBeforeDeer(plan, plan.round - 1), false);
+  assert.equal(W.roundOutBeforeDeer(plan, plan.round), true);
+  assert.equal(W.roundOutBeforeDeer(plan, null), false);
+});
+
 test("practice numbers reject the top of the 32-bit range", () => {
   const limit = Math.floor(2 ** 32 / 144) * 144;
   const vals = [2 ** 32 - 1, limit, limit - 1];
@@ -99,6 +120,16 @@ test("a log of drives checks out offline, and tampering is caught", async () => 
   swapped.encounters[2].beacon = log.encounters[3].beacon;
   const v4 = await W.verifyLog(swapped, { source: src });
   assert.match(v4.problems.join(";"), /not for this drive's round/);
+
+  const moved = JSON.parse(JSON.stringify(log));
+  const m = moved.encounters[4];
+  m.reveal.position = "night-99";
+  m.seal = (await W.sealDrive({ n: 99, round: m.round, timestamp: m.reveal.timestamp, nonce: m.reveal.nonce })).hash;
+  assert.match((await W.verifyLog(moved, { source: src })).problems.join(";"), /not for this drive/);
+
+  const odds = JSON.parse(JSON.stringify(log));
+  odds.rule.odds = 1000;
+  assert.match((await W.verifyLog(odds, { source: src })).problems.join(";"), /1 in 1000, not 1 in 144/);
 
   const other = await W.verifyLog({ game: "nim" }, { source: src });
   assert.equal(other.checked, 0);

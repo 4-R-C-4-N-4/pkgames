@@ -465,13 +465,18 @@ async function beaconDrive() {
     }
     const startMs = Date.now();
     const plan = W.planDrive(startMs, source);
-    if (!W.roundStillAhead(plan, latest.round)) {
-      setStatus("This device's clock looks more than a few seconds behind, so the round can't be sealed in time. Set the clock to automatic and try again.");
+    if (!W.roundStillAhead(plan, latest.round) || !W.clockAgrees(latest.round, startMs, source)) {
+      setStatus("This device's clock is behind drand's, so the deer could appear after its number exists. Set the clock to automatic and try again.");
       return;
     }
     const n = store.encounters.length + 1;
     const { hash, secret } = await W.sealDrive({ n, round: plan.round, timestamp: new Date(startMs).toISOString() });
     console.log(`%cwheel%c sealed drive ${n} for round ${plan.round}: ${hash}`, "color:#f2d08b", "color:#8f9bb6");
+    // Ask drand again as the deer steps out: its round must not exist yet.
+    const atDeer = (async () => {
+      await sleep(Math.max(0, plan.deerAt - Date.now()));
+      try { return (await source.latest()).round; } catch (e) { return null; }
+    })();
     let beacon = null;
     const getNumber = async () => {
       beacon = await fetchRoundWhenOut(plan.round, plan.revealAt);
@@ -485,6 +490,11 @@ async function beaconDrive() {
       return;
     }
     const entry = W.logEntry({ n, sealHash: hash, secret, beacon, number: o.number, saved: o.saved, plan });
+    if (W.roundOutBeforeDeer(plan, await atDeer)) {
+      showResult(entry, "late");
+      setStatus(`Round ${fmtRound(plan.round)} was already out when the deer stepped in, so this drive isn't counted. This device's clock looks behind; set it to automatic.`);
+      return;
+    }
     store.encounters.push(entry);
     save();
     showResult(entry, false);
@@ -513,18 +523,17 @@ async function practiceDrive() {
   }
 }
 
-function showResult(e, practice) {
+function showResult(e, mode) {
+  const practice = mode === true || mode === "practice";
   const num = W.fmtNumber(e.number);
-  const p = W.chanceAtMost(e.number);
-  const rare = p >= 0.5 ? "about half of all numbers are this low" : `a number this low comes 1 time in ${(1 / p).toFixed(p > 0.01 ? 1 : 0)}`;
   $("result").hidden = false;
   $("result").classList.toggle("save", e.saved);
   $("r-title").textContent = e.saved ? `${num}. The wheel took itself.` : `${num}. You needed 000.`;
-  $("r-detail").textContent = (practice ? "Practice drive, not recorded. " : "") +
-    (e.saved ? `You swerved clear and the deer bolted into the trees. Chance gives this 1 time in ${W.ODDS / W.SAVE_BELOW}.` : `The car spun out and rolled. ${rare[0].toUpperCase() + rare.slice(1)}.`);
+  $("r-detail").textContent = (practice ? "Practice drive, not recorded. " : mode === "late" ? "Not counted: the round came out too early for this device's clock. " : "") +
+    (e.saved ? `You swerved clear and the deer bolted into the trees. Chance gives this 1 time in ${W.ODDS / W.SAVE_BELOW}.` : `The car spun out and rolled. ${W.rarityText(e.number)}`);
   $("r-proof").textContent = practice ? "Drawn by this browser's own random numbers."
     : `round ${fmtRound(e.round)} · randomness ${short(e.beacon.randomness)} · seal ${short(e.seal)} · signature checked`;
-  setStatus(e.saved ? `${num}: the wheel took itself.` : `${num}: impact. Press Drive to go again.`);
+  setStatus(e.saved ? `${num}: the wheel took itself.` : `${num}: the car spun out. Press Drive to go again.`);
 }
 
 function renderTotals() {

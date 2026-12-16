@@ -7,7 +7,7 @@
 //
 // The round's randomness is turned into a number from 000 to 143 by the same
 // unbiased draw the boards use. The wheel takes itself only on 000, a 1 in
-// 144 event. Every other number is a collision. Lower is closer, so each
+// 144 event. Every other number spins the car out. Lower is closer, so each
 // encounter also reports how rare a number that low or lower is.
 //
 // Nothing here touches the page, so the whole rule can be tested and an
@@ -55,6 +55,18 @@ export function roundStillAhead(plan, latestRound) {
   return Number.isInteger(latestRound) && latestRound <= plan.round - LEAD_ROUNDS;
 }
 
+// The device clock drives the scene, so it has to agree with drand's. If the
+// network has a round newer than the one this clock says is current, the
+// clock is behind and the deer could step out after the number exists.
+export function clockAgrees(latestRound, nowMs, source) {
+  return Number.isInteger(latestRound) && latestRound <= source.roundAt(nowMs);
+}
+
+// Checked again when the deer steps out: the sealed round must not exist yet.
+export function roundOutBeforeDeer(plan, latestAtDeer) {
+  return Number.isInteger(latestAtDeer) && latestAtDeer >= plan.round;
+}
+
 export const position = (n) => `night-${n}`;
 
 export function sealDrive({ n, round, timestamp, nonce }) {
@@ -65,6 +77,14 @@ export const isSave = (number) => number < SAVE_BELOW;
 
 // How often chance gives a number this low or lower.
 export const chanceAtMost = (number) => (number + 1) / ODDS;
+
+// The same, in words for the result line.
+export function rarityText(number) {
+  const p = chanceAtMost(number);
+  if (p >= 0.5) return `${number + 1} of the ${ODDS} numbers are this low or lower.`;
+  const n = 1 / p;
+  return `A number this low or lower comes 1 time in ${Number.isInteger(n) ? n : n.toFixed(1)}.`;
+}
 
 export async function outcome(randomness) {
   const number = await drawIndex(randomness, ODDS);
@@ -139,6 +159,9 @@ export async function verifyLog(data, { source }) {
   if (!data || data.game !== ID || !Array.isArray(data.encounters)) {
     return { checked: 0, good: 0, problems: ["not a Take the Wheel log"], summary: summarize([]) };
   }
+  if (data.rule && data.rule.odds !== undefined && (data.rule.odds !== ODDS || data.rule.saveBelow !== SAVE_BELOW)) {
+    problems.push(`the log was made with odds of ${data.rule.saveBelow} in ${data.rule.odds}, not ${SAVE_BELOW} in ${ODDS}`);
+  }
   if (data.source && data.source.chainHash && source.info.chainHash && data.source.chainHash !== source.info.chainHash) {
     problems.push("the log names a different beacon network");
   }
@@ -146,7 +169,7 @@ export async function verifyLog(data, { source }) {
     const tag = `drive ${e && e.n}`;
     try {
       const s = e.reveal;
-      if (!s || s.game !== ID || s.move !== INTENTION || s.round !== e.round || s.round !== e.beacon.round) {
+      if (!s || s.game !== ID || s.move !== INTENTION || s.position !== position(e.n) || s.round !== e.round || s.round !== e.beacon.round) {
         problems.push(`${tag}: the seal is not for this drive's round`);
         continue;
       }
