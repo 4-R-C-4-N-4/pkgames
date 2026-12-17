@@ -1,0 +1,149 @@
+/* Owner E — record and bestiary panel. Scoped under #record. */
+#record .record {
+  color: var(--paper);
+  background: #181622;
+  font-family: var(--serif);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+#record .record__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+
+#record h2 { margin: 0; }
+#record h3 { margin: 0 0 8px; }
+
+#record button {
+  font-family: inherit;
+  font-size: 15px;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--amber);
+  cursor: pointer;
+}
+
+#record button:hover,
+#record button:focus-visible {
+  border-color: var(--amber);
+}
+
+#record .record__warning {
+  border: 1px solid var(--amber);
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: rgba(255, 207, 142, 0.08);
+  color: var(--paper);
+}
+
+#record .record__warning ul {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#record .record__note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+  margin: 8px 0 12px;
+}
+
+#record .record__stats {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,.8fr);
+  gap: 6px 16px;
+  margin: 0;
+}
+
+#record .record__stats dt { color: var(--muted); font-size: 14px; }
+#record .record__stats dd { margin: 0; font-weight: 600; text-align: right; }
+
+#record .record__lives {
+  display: grid;
+  gap: 16px;
+}
+
+#record .record__life {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+#record .record__portrait {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+#record .record__portrait .pet-portrait {width:100%;max-width:120px}
+#record .record__portrait svg,
+#record .record__portrait img {
+  width: 100%;
+  height: auto;
+}
+
+#record .record__body h3 {
+  overflow-wrap: anywhere;
+}
+
+#record .record__meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 2px 0;
+}
+
+#record .record__milestones,
+#record .record__memories {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+  color: var(--muted);
+  display: grid;
+  gap: 2px;
+}
+
+#record .record__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+@media (max-width: 420px) {
+  #record .record__life {
+    grid-template-columns: 1fr;
+  }
+  #record .record__portrait {
+    justify-content: flex-start;
+  }
+  #record .record__actions {
+    justify-content: stretch;
+  }
+  #record .record__actions button {
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #record * { transition: none !important; animation: none !important; }
+}

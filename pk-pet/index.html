@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PK Pet · Lantern Landing</title>
+  <link rel="icon" href="art/lantern.webp">
+  <link rel="stylesheet" href="pet.css">
+  <link rel="stylesheet" href="scene.css">
+  <link rel="stylesheet" href="training.css">
+  <link rel="stylesheet" href="record.css">
+</head>
+<body>
+  <header class="bar">
+    <a href="../">‹ Arcade</a>
+    <h1>PK Pet</h1>
+    <button id="open-record" disabled>Record</button>
+  </header>
+  <main>
+    <div id="home" hidden>
+      <figure>
+        <div id="activities"></div>
+        <div id="scene"></div>
+        <figcaption><span>Lantern Landing</span><span id="finds"></span></figcaption>
+      </figure>
+      <section id="play" aria-label="Companion">
+        <div id="identity" hidden>
+          <div class="heading"><h2 id="pet-name"></h2><span class="eyebrow" id="stage"></span></div>
+          <div class="stats"><span id="energy"></span><span id="remaining"></span></div>
+          <div id="bar" aria-hidden="true"><span></span></div>
+        </div>
+        <form id="naming" hidden>
+          <p class="eyebrow">An egg by the lake</p>
+          <h2>Who’s in there?</h2>
+          <p>Give your companion a name. Train together to help them grow. At zero energy they’ll move on, leaving a keepsake behind.</p>
+          <label for="name">Name your pet</label>
+          <div class="row">
+            <input id="name" autocomplete="off" required aria-describedby="name-help">
+            <button class="primary" type="submit">Hatch</button>
+          </div>
+          <small id="name-help">1–24 characters. Your pet and history stay in this browser only.</small>
+          <button id="cancel-egg" type="button" hidden>Cancel</button>
+        </form>
+        <div id="room" hidden>
+          <p id="story"></p>
+          <div class="row" id="actions">
+            <button id="care">Pet</button><button class="primary" id="train">Train</button>
+            <button class="primary" id="egg">New egg</button>
+          </div>
+          <p id="rule">At 16 energy your pet grows. At 0 they move on. Time away costs nothing.</p>
+          <section id="ritual" aria-label="Daily lantern">
+            <img src="art/lantern.webp" alt="" width="36" height="44">
+            <div><h3>Daily lantern</h3><p id="hours"></p></div>
+            <button id="change" aria-controls="schedule" aria-expanded="false">Change time</button>
+            <form id="schedule" hidden>
+              <label for="start">Choose a two-hour window (local time)</label>
+              <div class="row"><select id="start"></select><button type="submit">Save time</button></div>
+            </form>
+            <button id="claim" hidden>Light lantern</button>
+            <p id="clue" hidden></p>
+          </section>
+        </div>
+        <div id="rating" hidden>
+          <p id="question"></p>
+          <div class="row" id="scale" role="group" aria-labelledby="question" aria-describedby="endpoints"></div>
+          <div id="endpoints"><span>1 · Not at all</span><span>5 · Very attached</span></div>
+          <div class="row"><button id="skip">Skip</button><button id="back">Back</button></div>
+        </div>
+        <p class="eyebrow" id="round" hidden></p>
+        <div id="training" hidden></div>
+        <div id="result" hidden>
+          <p id="effect"></p>
+          <button id="continue" class="primary">Continue</button>
+        </div>
+      </section>
+    </div>
+    <section id="record" aria-label="Record and bestiary" hidden></section>
+    <section id="problem" hidden>
+      <h2>Play is paused</h2>
+      <p id="reason"></p>
+      <button id="retry">Try again</button>
+      <div id="diagnostic" hidden>
+        <p>This private diagnostic may be incomplete. It is not a valid save. Nothing is uploaded.</p>
+        <button id="raw">Download diagnostic</button>
+      </div>
+    </section>
+    <p id="status" role="status" aria-live="polite" aria-atomic="true">Opening Lantern Landing…</p>
+    <noscript>Enable JavaScript to play.</noscript>
+  </main>
+  <footer>
+    <details>
+      <summary>How to play</summary>
+      <p>Choose a pod in the clearing. If it opens, your pet catches a golden seed and flowers grow along the shore.</p>
+      <p>In Firefly, hold a stone for one second. Release early to cancel. To play without holding, check “Tap instead of hold” or use Enter or Space on a stone. If the firefly lands there, your pet guides it to the lantern in the tree. Its light and the flowers stay for the next egg.</p>
+      <p>Each draw is 50/50, whichever way you play. A match adds one energy. A miss costs one. At 16 your pet grows and starts the next stage at 10. Reach 16 as an adult to transcend.</p>
+      <p>Play up to five turns at a time, with 15 draws per local day across all companions. You can leave and come back between draws. A saved result waits for you until you press Continue.</p>
+      <p>Pet your companion on different days to see what they learn. The daily lantern is a separate keepsake for the shrine. Neither changes the odds. Your history lives in this browser; download a copy in Record before clearing site data.</p>
+    </details>
+    <span id="saved-locally" hidden>Saved locally</span>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

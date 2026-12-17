@@ -1,0 +1,56 @@
+/* Test-only field guide. Keep the whole silhouette visible, even on a phone. */
+#evolution {width:min(94%,1180px);margin:0 auto 3rem;scroll-margin-top:10px}
+#evolution summary {max-width:660px;margin:auto;padding:12px 0;color:#ffcf92;cursor:pointer}
+#evolution[open] summary {max-width:none;color:#c7b7cf;font-size:.9rem}
+.album-heading,.plate-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.album-heading {margin:12px 0 24px}
+.album-heading p,#plate-note {color:#d5c9d7}
+#evolution h2,#plate-title {margin:0 0 6px;font:normal clamp(27px,4vw,42px)/1.07 Georgia,serif;letter-spacing:-.02em}
+#forms {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#forms section,#plate {
+  background:radial-gradient(ellipse 70% 90% at 82% 62%,color-mix(in srgb,var(--ink) 16%,transparent),transparent),#211e30;
+  border:1px solid #ffffff18;border-radius:20px;isolation:isolate;
+}
+#forms section {display:grid;grid-template-columns:26fr 32fr 42fr;align-items:end;padding:14px 8px 8px}
+#forms h3 {display:flex;align-items:center;gap:10px;grid-column:1/4;margin:0 10px;color:var(--ink);font:italic 26px Georgia,serif}
+#forms h3::after {content:'';flex:1;height:1px;background:linear-gradient(90deg,currentColor,transparent);opacity:.32}
+#forms h3::before {content:attr(data-number);font:600 11px system-ui;letter-spacing:.14em}
+#forms button {min-width:0;padding:0 0 8px;align-self:stretch;display:flex;flex-direction:column;justify-content:flex-end;background:none;cursor:zoom-in;border-color:transparent;font-size:13px;color:#e1d7df}
+#forms button:is(:hover,:focus-visible) {border-color:var(--ink);color:var(--ink);background:#ffffff08}
+#forms .pet-portrait {width:100%;margin-block:auto 6px}
+#forms .pet-portrait--hatchling {width:90%;align-self:center}
+#forms .pet-art,#plate-art svg {width:100%;height:auto;display:block;overflow:visible}
+#forms .pet-art__shadow,#plate-art .pet-art__shadow {display:none}
+#plate-art .pet-pose {filter:drop-shadow(0 4px 4px #0d091734)}
+
+#plate {width:min(94%,600px);color:#fff1d9;text-align:center;padding:16px 24px 24px;max-height:96dvh;overscroll-behavior:contain}
+#plate::backdrop {background:#090613d9;backdrop-filter:blur(5px)}
+body:has(#plate[open]) {overflow:hidden}
+#plate-art {width:min(100%,58dvh);margin:auto;aspect-ratio:1;display:grid;place-items:center;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 16%,transparent),transparent)}
+#plate-art .pet-portrait {width:100%}
+#plate-art .pet-portrait--hatchling {width:66%}
+#plate-art .pet-portrait--juvenile {width:82%}
+#plate-line {font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-weight:650}
+#plate-note {font:18px/1.4 Georgia,serif;text-wrap:balance;min-height:2.8em}
+#plate nav {margin-top:18px}
+#plate button {min-width:44px}
+#plate #dismiss {background:none;font-size:24px;border-radius:50%;padding:0}
+#plate #branch {color:var(--ink)}
+@media (max-width:920px) {#forms{grid-template-columns:100%}#evolution{max-width:660px}}
+@media (max-width:480px) {
+  .album-heading {margin:6px 0 16px} .album-heading p {font-size:14px}
+  #forms {gap:10px} #forms section{padding:10px 4px 4px}
+  #forms h3 {font-size:22px} #forms button {font-size:12px}
+  #plate {padding:12px} #plate-note {font-size:16px}
+}
+@media (max-height:480px) and (orientation:landscape) {
+  #plate[open] {display:grid;grid-template-columns:42% 1fr;gap:6px 16px;align-items:center}
+  #plate-art {grid-column:1;grid-row:1/4;width:min(100%,80dvh)}
+  #plate nav {margin:0} #plate-note {font-size:16px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  #forms .pet-portrait {transition:transform .23s ease-out}
+  #forms button:is(:hover,:focus-visible) .pet-portrait {transform:translateY(-4%) scale(1.04)}
+  #plate[open] .pet-art {animation:plate-arrive .4s ease-out}
+  @keyframes plate-arrive {from{transform:translateY(6px) scale(.96);filter:brightness(1.25)}}
+}

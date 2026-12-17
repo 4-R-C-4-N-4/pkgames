@@ -2,8 +2,9 @@
 
 Pushing the draw. [Roadmap and build order](ROADMAP.md) · [Play on GitHub Pages](https://4-r-c-4-n-4.github.io/pkgames/)
 
-Thirteen browser games. Arcade draws happen on-device. Beacon boards use signed drand rounds; the five new boards also offer local Quick play. The two modes are not interchangeable. No accounts or automatic uploads.
+Fourteen browser games. Arcade draws happen on-device except for scored drives in Take the Wheel, which use signed drand rounds. The boards also use drand, and five offer local Quick play. No accounts or automatic uploads.
 
+- [PK Pet](pk-pet/) (local branch) — Hatch a companion, train together and see what the next egg inherits.
 - [Monkey Temple](https://4-r-c-4-n-4.github.io/pkgames/temple/) — Guide Pip through twelve doors. Don’t miss the golden bananas.
 - [Alchemy](https://4-r-c-4-n-4.github.io/pkgames/alchemy/) — Hold the crucible steady. Try for gold, then reverse the pull.
 - [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/) — Collect gems or try the timing pilot.
@@ -19,6 +20,19 @@ Thirteen browser games. Arcade draws happen on-device. Beacon boards use signed 
 - [Take the Wheel](https://4-r-c-4-n-4.github.io/pkgames/wheel/) — A night drive, a deer in the headlights, and one sealed beacon number. Only 000 takes the wheel.
 
 Puppy Rescue saves and exports its own history. Earlier arcade runs marked `scene: rescue-1` remain in place and are read by Rescue only; unmarked Vault arcade and pilot runs remain in The Vault. Unknown scenes are left untouched and excluded from both.
+
+## PK Pet
+
+Serve this checkout and open `/pk-pet/` from the same browser profile and address each time. Name your pet, choose **Hatch**, then **Train**. You can skip the daily rating.
+
+- **Seedpods:** Pick the pod you think will open. If you’re right, your pet catches a golden seed and a flower opens by the lake.
+- **Firefly:** Hold a stone for one second. If the firefly lands there, your pet guides it to the lantern in the tree. Release early to cancel, or use **Tap instead of hold**, Enter or Space. All inputs have the same 50/50 odds.
+
+Flowers and lights stay for the next egg. You have 15 draws per local day across all pets. Petting and claiming the separate daily lantern for the shrine cost nothing. Time away never drains energy.
+
+The game saves each draw in IndexedDB (`pkgames.pet.1`) before showing the result. Refreshing before **Continue** repeats the reveal, not the charge. **Record → Download JSON** saves a private copy including names, ratings, timestamps and unfinished bouts. Clearing site data removes your history; v1 has no import or sync. If the game cannot save, it pauses rather than playing without a record. A diagnostic download is for troubleshooting, not a playable save.
+
+[Design and balance](docs/PK-PET.md) · [Browser spec](docs/PK-PET-SPEC.md) · Run `node scripts/pet-balance.mjs` to reproduce the simulations.
 
 ## [The Vault](https://4-r-c-4-n-4.github.io/pkgames/vault/)
 
@@ -116,12 +130,15 @@ npm test
 Optional browser checks use Playwright with Chromium. Set PLAYWRIGHT_MODULE and CHROME_BIN if not installed in their usual locations. With the server above running:
 
 ```sh
-for test in hub temple vault alchemy loot boards beacon tictactoe; do
+for test in pet-store pet-preview pet-story pet-training pet-recovery pet hub temple vault alchemy loot boards; do
   node "scripts/$test-smoke.cjs" http://localhost:8000/ || exit 1
 done
+# Optional live beacon checks:
+node scripts/beacon-smoke.cjs http://localhost:8000/
+node scripts/tictactoe-smoke.cjs http://localhost:8000/
 ```
 
-`boards` plays five full Quick runs. `beacon` requires one real signed turn per new board and checks exported logs offline. `tictactoe` uses seven real beacon boards and takes several minutes. The arcade checks cover local play and exports. Statistical comparisons are exploratory: scores cannot establish that anyone influenced a draw.
+`pet` plays both endings with controlled draws in disposable browser contexts, verifies downloaded records and makes a separate Web Crypto draw. Set `SHOTS` to a directory outside the checkout for screenshots. `pet-recovery` checks failed writes, rollover and tab changes. `boards` plays five full Quick runs. `beacon` requires one real signed turn per new board and checks exported logs offline. `tictactoe` uses seven real beacon boards and takes several minutes. Statistical comparisons are exploratory: scores cannot establish that anyone influenced a draw.
 
 ## Layout
 
@@ -131,7 +148,8 @@ done
   the log check (`run.js`) and the scoring (`stats.js`) are pkgames' own.
 - `games/tictactoe.js`: everything specific to tic-tac-toe: the board, the
   moves, O's rule and the results.
-- `games/index.js`: every game by id, so a log is checked against its own game.
+- `games/index.js`: beacon boards by id, so a log is checked against its own game.
+- `games/pk-pet*.js`: lifecycle, session and replay rules. `pk-pet/` contains the playable page, local art and save adapter.
 - `ui/shared.js`, `style.css`: page parts every game shares.
 - `tictactoe/`: the tic-tac-toe page.
 - `games/wheel.js`, `wheel/`: Take the Wheel's rules, log check and page.
