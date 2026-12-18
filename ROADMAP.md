@@ -4,6 +4,7 @@
 
 ## Arcade
 
+- **[PK Pet](pk-pet/)** (local branch) — Raise a companion at Lantern Landing. Seedpods and Firefly shape its growth. The next egg inherits the shrine, and the bestiary keeps each life. [Design and pacing](docs/PK-PET.md) · [Acceptance tests](docs/PK-PET-SPEC.md)
 - **Monkey Temple** — 12 doors with a gold gate every fourth turn. Feed, predict and influence frames share the same scoring and timing. Export the route before starting over.
 - **Alchemy: The Crucible** — five-second holds (50 samples) for gold, lead or observation. Interrupted holds retain their samples. Replay does not count as a fresh block.
 - **The Vault** — Collect gems in 40 chambers, with an optional immediate/delayed timing pilot.

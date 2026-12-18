@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PK Pet · Lantern Landing preview</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../pk-pet/scene.css">
+<link rel="stylesheet" href="./pet-album.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#161421;color:#fff1d9;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{margin:auto;width:min(94%,660px);padding:clamp(12px,3vh,36px) 0}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,p{margin:0}h1{font:italic 26px Georgia,serif}header{margin-bottom:14px}
+button,select{font:inherit;cursor:pointer;min-height:44px;border-radius:12px;color:inherit;background:#292538;border:1px solid #514659;padding:6px 14px}
+button:hover,select:hover{border-color:#f6c389}button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid #ffdb97;outline-offset:3px}
+[aria-pressed=true]{background:#413448;color:#ffdb97;border-color:#ffdb97}
+#next{background:#ffcf92;color:#332035;border-color:transparent;font-weight:650;flex:1}
+#scene{border-radius:18px;overflow:hidden;isolation:isolate}
+article{padding:16px 3px 10px;min-height:8em}
+#when{font-size:12px;color:#f5bf88;text-transform:uppercase;letter-spacing:.14em;font-weight:bold}
+#story{font:clamp(19px,3.2vw,24px)/1.34 Georgia,serif;margin-top:5px;text-wrap:pretty}
+footer{margin-top:18px;padding-top:10px;border-top:1px solid #423847;color:#c2b6c6;font-size:13px}
+select{min-width:0;max-width:58%;font-size:14px;padding:5px}
+@media(max-width:430px){button{padding:6px 10px}main{width:94%}article{min-height:9em}}
+</style>
+<main>
+<header><h1>PK Pet</h1><div role="group" aria-label="Follow a pet"><button aria-pressed="true">Moth</button> <button aria-pressed="false">Pip</button></div></header>
+<div id="scene"></div>
+<article aria-live="polite" aria-atomic="true"><p id="when"></p><p id="story">Opening the room…</p></article>
+<nav aria-label="Story"><button id="prev">← Back</button><button id="next">Come closer</button></nav>
+<footer><span>Preview · no saves</span><select aria-label="Jump to a moment"></select></footer>
+</main>
+<details id="evolution"><summary>Compare evolutions</summary>
+  <div class="album-heading">
+    <div><h2>Six little beginnings</h2><p>Choose a portrait to see it up close.</p></div>
+    <button id="alternate" aria-pressed="false">Alternate paths</button>
+  </div>
+  <div id="forms"></div>
+</details>
+<dialog aria-labelledby="plate-title" id="plate">
+  <div class="plate-head"><p id="plate-line"></p><button id="dismiss" aria-label="Close portrait" autofocus>×</button></div>
+  <div id="plate-art"></div>
+  <div aria-live="polite" aria-atomic="true"><h2 id="plate-title"></h2><p id="plate-note"></p></div>
+  <nav aria-label="Browse portraits"><button id="earlier" aria-label="Previous portrait">←</button>
+  <button id="branch">Other path</button><button id="later" aria-label="Next portrait">→</button></nav>
+</dialog>
+<script type="module" src="./pet-room.js"></script>
+</html>

@@ -1,0 +1,129 @@
+/* Keep the selectors before the two native in-scene targets in tab order. */
+.pet-training__tabs {display:flex;gap:6px;margin:0 0 12px}
+.pet-training__tab {flex:1;font:19px var(--serif);background:none;color:var(--muted);border-color:var(--line)}
+.pet-training__tab[aria-pressed=true] {background:var(--amber);color:#311d2b;border-color:var(--amber)}
+.pet-training__tab:disabled {opacity:.8}
+.landing-story {font:23px/1.32 var(--serif);text-wrap:pretty}
+.landing-hint,.landing-facts,.pet-training__status {font-size:15px;line-height:1.45;color:var(--muted);margin-top:9px}
+.landing-facts {margin:0 0 10px;color:var(--amber)}
+.landing-controls {display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.landing-preference {display:flex;align-items:center;margin-left:-10px;font-size:14px;cursor:pointer}
+.landing-preference input {appearance:none;width:44px;height:44px;padding:0;border:0;background:none;margin:0;cursor:pointer;display:grid;place-items:center}
+.landing-preference input:before {content:'';box-sizing:border-box;width:20px;height:20px;border-radius:5px;border:1px solid #a796af;background:#271f38}
+.landing-preference input:checked:before {content:'✓';font:bold 16px/18px sans-serif;text-align:center;background:var(--amber);border-color:var(--amber);color:#281f34}
+.pet-training__back-btn {background:transparent;color:var(--muted);font-size:14px;font-weight:400}
+.landing-preference:not([hidden]) + button {margin-left:auto}
+@media(max-width:800px) {
+  .landing-story {font-size:20px}
+  .landing-controls {margin-top:8px}
+  .pet-training__tabs {margin-bottom:8px}
+}
+
+/* In the clearing, even a pet that sleeps by the tree stands between the two objects. */
+.landing-garden,.landing-field,.landing-flight {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pet-room:has(.landing-field) .pet-room__stage-area {bottom:14%;transform:none;pointer-events:none}
+.pet-room:has(.landing-field) .pet-portrait {width:35%}
+.pet-room:has(.landing-field) .pet-portrait--juvenile {width:40%}
+.pet-room:has(.landing-field) .pet-portrait--adult {width:44%}
+.pet-room:has(.landing-field) .pet-room__stars {left:0;right:0;bottom:1%;text-align:center;font-size:13px}
+.pet-room:has(.landing-field .is-chosen[data-side="0"]) {--step:-10%}
+.pet-room:has(.landing-field .is-chosen[data-side="1"]) {--step:10%}
+.pet-room:has(.landing-field.settled.foraging.caught) .pet-room__stage-area {transform:translateX(var(--step))}
+.pet-room:has(.landing-field.settled.calling.caught) .pet-room__stage-area {transform:translateX(-10%)}
+.landing-target {
+  position:absolute;top:55%;left:5%;width:20%;height:43%;margin:0;padding:0;
+  background:none;border:none;display:flex;justify-content:center;align-items:flex-start;
+  color:#fff8df;user-select:none;-webkit-touch-callout:none;-webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button.landing-target {pointer-events:auto}
+.calling button.landing-target {touch-action:none}
+.landing-target[data-side="1"] {left:75%}
+.landing-target svg {display:block;overflow:visible;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 1px 3px #58213655)}
+.landing-target span {
+  position:absolute;top:68%;white-space:nowrap;font:600 clamp(12px,1.6vw,14px)/1.4 'Trebuchet MS',sans-serif;
+  background:#251832e8;border:1px solid #ffdf9d;border-radius:18px;padding:2px 10px;box-shadow:0 2px 5px #3f21384d;
+}
+button.landing-target:focus-visible {outline:3px solid #fff5be;outline-offset:0;box-shadow:0 0 0 5px #462640}
+button.landing-target:is(:hover,:focus-visible,.holding) span,.landing-target.is-chosen span {color:#2c1834;background:#ffdfa3;border-color:#61394b}
+button.landing-target:disabled {opacity:1}
+.landing-field :is(.pod-bloom,.stone-ring,.stone-charge,.stone-landing) {opacity:0}
+.landing-field .is-actual :is(.pod-bloom,.stone-landing),.landing-target.holding :is(.stone-ring,.stone-charge) {opacity:1}
+.landing-field .is-actual svg {filter:drop-shadow(0 0 7px #ffde6a)}
+.landing-field .pod-shell {transform-origin:0 47px}
+.is-actual .pod-shell {transform:rotate(-66deg) scaleY(.75)}
+.landing-field .traveller {transform:translate(180px,55px)}
+.landing-field.revealing .stone-landing {opacity:0}
+.landing-field.settled .landing-target:not(.is-actual) svg {filter:saturate(.64) brightness(.8)}
+.landing-field.settled .landing-target:not(.is-chosen) span {border-color:transparent}
+
+@media (prefers-reduced-motion:no-preference) {
+  .landing-target .pod-bud {transform-origin:0 52px;animation:pod-sway 3s ease-in-out infinite alternate}
+  .landing-field.revealing .pod-bud {animation:pod-rustle .1s ease-in-out 3}
+  .is-actual .pod-bud {animation:none}
+  .revealing .is-actual .pod-shell {animation:pod-open .31s .27s ease-out backwards}
+  .revealing .is-actual .pod-bloom {animation:shine-in .22s .28s backwards}
+  .revealing .is-actual svg {animation:shine-target .25s .27s backwards}
+  .calling.revealing .is-actual svg {animation-delay:.4s}
+  .landing-target.holding .stone-charge {animation:shine-in 1s ease-in}
+  .landing-target.holding .stone-ring {stroke-dasharray:100;animation:charge-ring 1s linear}
+  .landing-field:not(.revealing) .traveller {animation:fly-hover 4s ease-in-out infinite}
+  .landing-field .fly-wing {animation:wing-beat .12s ease-in-out infinite alternate}
+
+  .foraging.revealing .traveller {animation:seed-flight .97s ease-out both}
+  .calling.revealing .traveller {animation:fly-home .97s ease-in-out both}
+  .calling.caught .traveller {--end:translate(43.5px,57.5px)}
+  .foraging.caught .traveller {--end:var(--catch)}
+  .escaped .traveller {--end:var(--away)}
+  .pet-room:has(.landing-field.revealing) .pet-room__stage-area {animation:pet-run .97s ease-out both}
+  .pet-room:has(.landing-field.calling.revealing.caught) .pet-room__stage-area {animation-name:pet-guide}
+  .pet-room:has(.landing-field.foraging.settled.caught) .pet-portrait {animation:pet-nibble .22s ease-in-out 2}
+  .pet-room:has(.landing-field.revealing.escaped) .pet-room__stage-area {animation-name:pet-chase}
+  .landing-garden .lantern-spark {animation:light-drift 3.6s ease-in-out infinite alternate}
+  .landing-garden .lit-now {animation:lantern-flare .75s ease-out}
+  .landing-garden .sprouting {animation:flower-open .6s ease-out}
+}
+@keyframes pod-sway {from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes pod-rustle {50%{transform:rotate(-6deg)}}
+@keyframes pod-open {from{transform:none}}
+@keyframes shine-in {from{opacity:0}}
+@keyframes shine-target {from{filter:none}}
+@keyframes charge-ring {from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes wing-beat {to{transform:scale(.92,.28)}}
+@keyframes fly-hover {25%{transform:translate(161px,47px)}65%{transform:translate(198px,44px)}}
+@keyframes seed-flight {
+  0%,33% {transform:var(--from) scale(0);opacity:0}
+  45% {transform:var(--from);opacity:1}
+  68% {transform:var(--arc) scale(1.18);opacity:1}
+  100% {transform:var(--end) scale(.18);opacity:0}
+}
+@keyframes fly-home {
+  from {transform:translate(180px,55px)}
+  22% {transform:var(--arc)}
+  40%,56% {transform:var(--from)}
+  74% {transform:var(--arc) scale(.9)}
+  to {transform:var(--end) scale(.3)}
+}
+@keyframes pet-guide {
+  from {transform:none}
+  24% {transform:translate(calc(var(--step) * .65),-4%)}
+  42%,56% {transform:translateX(var(--step))}
+  76% {transform:translate(calc(var(--step) * .5 - 5%),-7%)}
+  to {transform:translateX(-10%)}
+}
+@keyframes pet-nibble {50%{transform:scale(1.04,.95);filter:brightness(1.14) drop-shadow(0 0 5px #ffc353)}}
+@keyframes pet-run {
+  from {transform:none}
+  26% {transform:translate(calc(var(--step) * .65),-4%)}
+  46%,100% {transform:translateX(var(--step))}
+  78% {transform:translate(var(--step),-3%)}
+}
+@keyframes pet-chase {
+  from,to {transform:none}
+  26% {transform:translate(calc(var(--step) * .65),-4%)}
+  45% {transform:translateX(var(--step))}
+  80% {transform:translate(calc(var(--step) * -.4),-6%)}
+}
+@keyframes light-drift {to{transform:translate(3px,-4px);opacity:.55}}
+@keyframes lantern-flare {from{transform:translate(43.5px,57.5px) scale(1.8);filter:brightness(1.4)}}
+@keyframes flower-open {from{transform:scale(.1)}70%{transform:scale(1.18)}}
